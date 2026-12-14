@@ -8,3 +8,4 @@ MarkupSafe==3.0.4
 Werkzeug==3.1.9
 appwrite==27.1.0
 python-dotenv==1.2.1
+google-genai==3.9.0

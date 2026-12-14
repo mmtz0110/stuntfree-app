@@ -31,7 +31,7 @@ class GrowthModel:
 
     @classmethod
     def get_by_child(cls, anak_id):
-        return appwrite.db.list_rows(
+        return appwrite.list_all_rows(
             database_id=appwrite.db_id,
             table_id=cls.TABLE_ID,
             queries=[

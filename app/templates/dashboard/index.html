@@ -5,6 +5,9 @@
 <nav>
   <a href="{{ url_for('children.new_child') }}">Daftarkan anak</a>
   <a href="{{ url_for('children.index') }}">Pilih anak</a>
-  <a href="{{ url_for('auth.logout') }}">Keluar</a>
+  <form method="post" action="{{ url_for('auth.logout') }}" style="display:inline">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit">Keluar</button>
+  </form>
 </nav>
 {% endblock %}

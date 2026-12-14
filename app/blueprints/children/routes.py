@@ -1,3 +1,4 @@
+import logging
 from datetime import date, datetime
 
 from flask import Blueprint, flash, redirect, render_template, request, url_for
@@ -5,8 +6,10 @@ from flask_login import current_user, login_required
 
 from app.models.child_model import ChildModel
 from app.models.growth_model import GrowthModel
+from app.models.recommendation_model import RecommendationModel
+from app.services.gemma_service import generate_adaptive_recommendation
 from app.services.age_service import age_in_months
-from app.services.growth_validation import validate_measurement_age_and_gender
+from app.services.growth_validation import validate_measurement_values
 from app.services.ml_service import MLService
 
 children_bp = Blueprint("children", __name__, url_prefix="/children")
@@ -66,10 +69,12 @@ def growth_form(child_id):
         flash("Tanggal lahir anak tidak valid.", "danger")
         return redirect(url_for("children.index"))
     logs = GrowthModel.get_by_child(child_id)
+    recommendations = RecommendationModel.get_by_child(child_id)
     return render_template(
         "children/growth.html",
         child=child,
         growth_logs=logs.rows,
+        recommendations=recommendations.rows,
         usia_bulan=usia_bulan,
         can_measure=0 <= usia_bulan <= 59,
     )
@@ -87,8 +92,8 @@ def add_growth_log(child_id):
         usia = age_in_months(child.data["tanggal_lahir"], waktu_ukur.date())
         berat = float(request.form["berat_badan"])
         tinggi = float(request.form["tinggi_badan"])
-        jenis_kelamin = int(request.form.get("jenis_kelamin", 1))
-        validate_measurement_age_and_gender(usia, jenis_kelamin)
+        jenis_kelamin = int(child.data["jenis_kelamin"])
+        validate_measurement_values(usia, berat, tinggi, jenis_kelamin)
         status, durasi = MLService.predict_stunting(usia, berat, tinggi, jenis_kelamin)
         GrowthModel.add_log(
             anak_id=child_id,
@@ -99,6 +104,25 @@ def add_growth_log(child_id):
             status_stunting=status,
             prediksi_durasi=durasi,
         )
+        recommendation = generate_adaptive_recommendation(
+            status=status,
+            age_months=usia,
+            weight_kg=berat,
+            height_cm=tinggi,
+            gender=jenis_kelamin,
+            recovery_months=durasi,
+        )
+        try:
+            RecommendationModel.create(
+                anak_id=child_id,
+                tanggal=waktu_ukur.isoformat(),
+                kategori=status,
+                nama_rekomendasi=recommendation,
+            )
+        except Exception as exc:
+            logging.getLogger(__name__).warning(
+                "Rekomendasi Gemma tidak dapat disimpan: %s", exc
+            )
         flash(f"Pencatatan berhasil. Status Gizi: {status}", "info")
     except (KeyError, TypeError, ValueError) as exc:
         flash(f"Data pengukuran tidak valid: {exc}", "danger")

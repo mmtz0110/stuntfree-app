@@ -5,6 +5,7 @@
 <p>Masukkan data pengukuran terbaru untuk anak yang dipilih.</p>
 {% if can_measure %}
 <form method="post" action="{{ url_for('children.add_growth_log', child_id=child.id) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <p>
     <label for="usia_bulan">Usia (bulan)</label><br>
     <input id="usia_bulan" type="number" min="0" max="59" value="{{ usia_bulan }}" readonly>
@@ -17,11 +18,23 @@
     <label for="tinggi_badan">Tinggi badan (cm)</label><br>
     <input id="tinggi_badan" name="tinggi_badan" type="number" min="0" step="0.01" required>
   </p>
-  <input name="jenis_kelamin" type="hidden" value="{{ child.data.get('jenis_kelamin', 1) }}">
   <button type="submit">Simpan pengukuran</button>
 </form>
 {% else %}
 <p role="status">Usia anak saat ini {{ usia_bulan }} bulan. Pengukuran hanya mendukung anak usia 0-59 bulan.</p>
+{% endif %}
+
+<h2>Rekomendasi adaptif Gemma</h2>
+{% if recommendations %}
+{% for recommendation in recommendations %}
+<article>
+  <p><strong>{{ recommendation.data.get("kategori", "-") }}</strong></p>
+  <p>{{ recommendation.data.get("nama_rekomendasi", "-") }}</p>
+  <p><small>{{ recommendation.data.get("tanggal", "-") }}</small></p>
+</article>
+{% endfor %}
+{% else %}
+<p>Belum ada rekomendasi AI.</p>
 {% endif %}
 
 <h2>Riwayat pengukuran</h2>

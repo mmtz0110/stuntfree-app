@@ -23,7 +23,7 @@ class ChildModel:
 
     @classmethod
     def get_by_user(cls, user_id):
-        return appwrite.db.list_rows(
+        return appwrite.list_all_rows(
             database_id=appwrite.db_id,
             table_id=cls.TABLE_ID,
             queries=[Query.equal("user_id", user_id)],

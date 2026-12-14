@@ -1,3 +1,9 @@
+MIN_WEIGHT_KG = 0.5
+MAX_WEIGHT_KG = 50.0
+MIN_HEIGHT_CM = 30.0
+MAX_HEIGHT_CM = 150.0
+
+
 def validate_measurement_age_and_gender(age_months: int, gender: int) -> None:
     if age_months < 0:
         raise ValueError(f"Usia hasil perhitungan tidak valid: {age_months} bulan.")
@@ -8,3 +14,17 @@ def validate_measurement_age_and_gender(age_months: int, gender: int) -> None:
         )
     if gender not in (0, 1):
         raise ValueError("Kode jenis kelamin tidak valid; harus 0 atau 1.")
+
+
+def validate_measurement_values(
+    age_months: int, weight_kg: float, height_cm: float, gender: int
+) -> None:
+    validate_measurement_age_and_gender(age_months, gender)
+    if not MIN_WEIGHT_KG <= weight_kg <= MAX_WEIGHT_KG:
+        raise ValueError(
+            f"Berat badan di luar rentang wajar ({MIN_WEIGHT_KG}-{MAX_WEIGHT_KG} kg)."
+        )
+    if not MIN_HEIGHT_CM <= height_cm <= MAX_HEIGHT_CM:
+        raise ValueError(
+            f"Tinggi badan di luar rentang wajar ({MIN_HEIGHT_CM}-{MAX_HEIGHT_CM} cm)."
+        )

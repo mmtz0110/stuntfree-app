@@ -1,7 +1,9 @@
 import logging
+from types import SimpleNamespace
 
 from appwrite.client import Client
 from appwrite.exception import AppwriteException
+from appwrite.query import Query
 from appwrite.services.account import Account
 from appwrite.services.tables_db import TablesDB
 from appwrite.services.users import Users
@@ -66,6 +68,26 @@ class AppwriteService:
             )
             self._account = Account(account_client)
         return self._account
+
+    def list_all_rows(self, database_id: str, table_id: str, queries=None):
+        """Fetch every matching row across Appwrite pagination pages."""
+        base_queries = list(queries or [])
+        rows = []
+        offset = 0
+        page_size = 100
+        while True:
+            page = self.db.list_rows(
+                database_id=database_id,
+                table_id=table_id,
+                queries=base_queries
+                + [Query.limit(page_size), Query.offset(offset)],
+            )
+            page_rows = page.rows or []
+            rows.extend(page_rows)
+            offset += len(page_rows)
+            if not page_rows or offset >= getattr(page, "total", offset):
+                break
+        return SimpleNamespace(rows=rows, total=len(rows))
 
     def ping(self) -> bool:
         """Check connectivity with Appwrite once when the service is initialized."""
