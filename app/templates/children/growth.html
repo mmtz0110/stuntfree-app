@@ -34,7 +34,7 @@
       <th scope="col">Berat (kg)</th>
       <th scope="col">Tinggi (cm)</th>
       <th scope="col">Status</th>
-      <th scope="col">Prediksi durasi</th>
+      <th scope="col">Estimasi pemulihan ke normal</th>
     </tr>
   </thead>
   <tbody>
@@ -45,11 +45,13 @@
       <td>{{ log.data.get("berat_badan", "-") }}</td>
       <td>{{ log.data.get("tinggi_badan", "-") }}</td>
       <td>{{ log.data.get("status_stunting", "-") }}</td>
-      <td>{{ log.data.get("prediksi_durasi", "-") }}</td>
+      {% set recovery_months = log.data.get("prediksi_durasi") %}
+      <td>{% if recovery_months is not none %}{{ recovery_months }} bulan{% else %}-{% endif %}</td>
     </tr>
 {% endfor %}
   </tbody>
 </table>
+<p>Durasi ini memperkirakan waktu dari status stunting atau risiko stunting hingga normal. Contoh: 6 berarti sekitar 6 bulan.</p>
 {% else %}
 <p>Belum ada riwayat pengukuran.</p>
 {% endif %}

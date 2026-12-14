@@ -6,7 +6,7 @@ class MLService:
         tinggi_badan: float,
         jenis_kelamin: int,
     ) -> tuple[str, float]:
-        """Return a placeholder classification until a validated model is integrated."""
+        """Return a status and estimated recovery duration in months using placeholder rules."""
         del berat_badan, jenis_kelamin
         tb_min_normal = 50 + (usia_bulan * 0.7)
 
