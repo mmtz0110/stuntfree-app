@@ -1,5 +1,42 @@
 {% extends "base.html" %}
 {% block content %}
 <h1>Data Anak</h1>
-{% for child in children %}<p>{{ child.nama_anak }}</p>{% else %}<p>Belum ada data anak.</p>{% endfor %}
+<p><a href="{{ url_for('children.new_child') }}">+ Daftarkan anak baru</a></p>
+{% for child in children %}
+<article>
+  <h2>{{ child.data.get("nama_anak", "Tanpa nama") }}</h2>
+  <p>Tanggal lahir: {{ child.data.get("tanggal_lahir", "-") }}</p>
+  <h3>Riwayat pengukuran</h3>
+  {% set growth_logs = growth_logs_by_child.get(child.id, []) %}
+  {% if growth_logs %}
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Tanggal ukur</th>
+        <th scope="col">Usia (bulan)</th>
+        <th scope="col">Berat (kg)</th>
+        <th scope="col">Tinggi (cm)</th>
+        <th scope="col">Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for log in growth_logs %}
+      <tr>
+        <td>{{ log.data.get("tanggal_ukur", "-") }}</td>
+        <td>{{ log.data.get("usia_bulan", "-") }}</td>
+        <td>{{ log.data.get("berat_badan", "-") }}</td>
+        <td>{{ log.data.get("tinggi_badan", "-") }}</td>
+        <td>{{ log.data.get("status_stunting", "-") }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p>Belum ada riwayat pengukuran.</p>
+  {% endif %}
+  <a href="{{ url_for('children.growth_form', child_id=child.id) }}">Buka detail dan tambah pengukuran</a>
+</article>
+{% else %}
+<p>Belum ada data anak. Silakan daftarkan anak terlebih dahulu.</p>
+{% endfor %}
 {% endblock %}

@@ -11,5 +11,6 @@ class Config:
         "APPWRITE_ENDPOINT", "https://cloud.appwrite.io/v1"
     )
     APPWRITE_PROJECT_ID = os.getenv("APPWRITE_PROJECT_ID")
+    APPWRITE_PROJECT_NAME = os.getenv("APPWRITE_PROJECT_NAME", "Stuntfree")
     APPWRITE_API_KEY = os.getenv("APPWRITE_API_KEY")
     APPWRITE_DATABASE_ID = os.getenv("APPWRITE_DATABASE_ID", "stuntfree_db")

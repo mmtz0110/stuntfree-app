@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Daftarkan Anak</h1>
+<p>Isi data anak terlebih dahulu. Setelah disimpan, Anda akan diarahkan ke form pengukuran pertumbuhan.</p>
+<form method="post" action="{{ url_for('children.add_child') }}">
+  <p>
+    <label for="nama_anak">Nama anak</label><br>
+    <input id="nama_anak" name="nama_anak" required>
+  </p>
+  <p>
+    <label for="tanggal_lahir">Tanggal lahir</label><br>
+    <input id="tanggal_lahir" name="tanggal_lahir" type="date" required>
+  </p>
+  <p>
+    <label for="jenis_kelamin">Jenis kelamin</label><br>
+    <select id="jenis_kelamin" name="jenis_kelamin" required>
+      <option value="1">Laki-laki</option>
+      <option value="0">Perempuan</option>
+    </select>
+  </p>
+  <button type="submit">Daftarkan dan lanjutkan</button>
+</form>
+<p><a href="{{ url_for('dashboard.index') }}">Kembali ke dashboard</a></p>
+{% endblock %}

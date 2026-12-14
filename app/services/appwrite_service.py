@@ -1,9 +1,14 @@
+import logging
+
 from appwrite.client import Client
+from appwrite.exception import AppwriteException
 from appwrite.services.account import Account
 from appwrite.services.tables_db import TablesDB
 from appwrite.services.users import Users
 
 from app.config import Config
+
+logger = logging.getLogger(__name__)
 
 
 class AppwriteService:
@@ -29,6 +34,24 @@ class AppwriteService:
             .set_project(Config.APPWRITE_PROJECT_ID)
         )
         self.account = Account(account_client)
+        self.ping()
+
+    def ping(self) -> bool:
+        """Check connectivity with Appwrite once when the service is initialized."""
+        try:
+            self.client.call(
+                "get",
+                "/health",
+                headers={"content-type": ""},
+            )
+        except AppwriteException as exc:
+            logger.error("Appwrite ping failed: %s", exc)
+            return False
+        logger.info(
+            "Appwrite ping succeeded for project %s",
+            Config.APPWRITE_PROJECT_NAME,
+        )
+        return True
 
 
 appwrite = AppwriteService()

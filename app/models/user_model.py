@@ -1,4 +1,13 @@
+from flask_login import UserMixin
+
 from app.services.appwrite_service import appwrite
+
+
+class AuthenticatedUser(UserMixin):
+    def __init__(self, user_id: str, name: str, role: str):
+        self.id = user_id
+        self.name = name
+        self.role = role
 
 
 class UserModel:
@@ -31,3 +40,17 @@ class UserModel:
             )
         except Exception:
             return None
+
+    @classmethod
+    def get_login_user(cls, user_id: str):
+        profile = cls.get_by_id(user_id)
+        profile_data = (
+            profile.data
+            if profile and isinstance(profile.data, dict)
+            else {}
+        )
+        return AuthenticatedUser(
+            user_id,
+            profile_data.get("nama_orang_tua", "Pengguna"),
+            profile_data.get("role", "orang_tua"),
+        )

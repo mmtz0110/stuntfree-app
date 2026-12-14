@@ -31,8 +31,11 @@ class ChildModel:
 
     @classmethod
     def get_by_id(cls, child_id):
-        return appwrite.db.get_row(
-            database_id=appwrite.db_id,
-            table_id=cls.TABLE_ID,
-            row_id=child_id,
-        )
+        try:
+            return appwrite.db.get_row(
+                database_id=appwrite.db_id,
+                table_id=cls.TABLE_ID,
+                row_id=child_id,
+            )
+        except Exception:
+            return None

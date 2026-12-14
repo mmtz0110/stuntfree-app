@@ -1,7 +1,10 @@
 {% extends "base.html" %}
 {% block content %}
 <h1>Dashboard Stuntfree</h1>
-<p>Selamat datang, {{ session.get("user_name", "pengguna") }}.</p>
-<a href="{{ url_for('children.index') }}">Data anak</a>
-<a href="{{ url_for('auth.logout') }}">Keluar</a>
+<p>Selamat datang, {{ user_name }}.</p>
+<nav>
+  <a href="{{ url_for('children.new_child') }}">Daftarkan anak</a>
+  <a href="{{ url_for('children.index') }}">Pilih anak</a>
+  <a href="{{ url_for('auth.logout') }}">Keluar</a>
+</nav>
 {% endblock %}
