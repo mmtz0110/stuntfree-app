@@ -1,0 +1,8 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "main.py": {
+      "excludeFiles": "{venv/**,tests/**,**/__pycache__/**,.git/**,.agents/**,.claude/**,repomix-output.xml}"
+    }
+  }
+}
