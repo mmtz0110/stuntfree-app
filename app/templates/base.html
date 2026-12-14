@@ -1,10 +1,49 @@
 <!doctype html>
 <html lang="id">
-<head><meta charset="utf-8"><title>Stuntfree</title></head>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Stuntfree{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/wireframe.css') }}">
+</head>
 <body>
-{% with messages = get_flashed_messages(with_categories=true) %}
-{% for category, message in messages %}<p class="{{ category }}">{{ message }}</p>{% endfor %}
-{% endwith %}
-{% block content %}{% endblock %}
+{% if current_user.is_authenticated %}
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" href="{{ url_for('dashboard.index') }}">
+      <span class="brand-mark">SF</span>
+      <span>Stuntfree</span>
+    </a>
+    <nav class="side-nav" aria-label="Navigasi utama">
+      <a href="{{ url_for('dashboard.index') }}">Dashboard</a>
+      <a href="{{ url_for('children.index') }}">Data anak</a>
+      <a href="{{ url_for('children.new_child') }}">Tambah anak</a>
+      <form method="post" action="{{ url_for('auth.logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit">Keluar</button>
+      </form>
+    </nav>
+  </aside>
+  <main class="app-main">
+    <header class="topbar">
+      <h1>{% block page_title %}Stuntfree{% endblock %}</h1>
+      <span class="user-chip">{{ current_user.name }}</span>
+    </header>
+    {% block flashes %}
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flash-list">
+      {% for category, message in messages %}<p class="flash">{{ message }}</p>{% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+    {% endblock %}
+{% else %}
+{% endif %}
+    {% block content %}{% endblock %}
+{% if current_user.is_authenticated %}
+  </main>
+</div>
+{% endif %}
 </body>
 </html>

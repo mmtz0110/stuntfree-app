@@ -1,13 +1,43 @@
 {% extends "base.html" %}
+{% block title %}Dashboard - Stuntfree{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
 {% block content %}
-<h1>Dashboard Stuntfree</h1>
-<p>Selamat datang, {{ user_name }}.</p>
-<nav>
-  <a href="{{ url_for('children.new_child') }}">Daftarkan anak</a>
-  <a href="{{ url_for('children.index') }}">Pilih anak</a>
-  <form method="post" action="{{ url_for('auth.logout') }}" style="display:inline">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <button type="submit">Keluar</button>
-  </form>
-</nav>
+<section class="wire-grid">
+  <div class="span-12 wire-panel">
+    <h2>Ringkasan</h2>
+    <div class="metric-grid">
+      <div class="metric"><span class="metric-label">Jumlah anak</span><strong class="metric-value">[0]</strong></div>
+      <div class="metric"><span class="metric-label">Pengukuran terbaru</span><strong class="metric-value">[-]</strong></div>
+      <div class="metric"><span class="metric-label">Risiko stunting</span><strong class="metric-value">[-]</strong></div>
+      <div class="metric"><span class="metric-label">Rekomendasi AI</span><strong class="metric-value">[-]</strong></div>
+    </div>
+  </div>
+
+  <div class="span-8 wire-panel">
+    <h2>Pemantauan pertumbuhan</h2>
+    <div class="placeholder-chart"></div>
+  </div>
+
+  <div class="span-4 wire-panel">
+    <h2>Rekomendasi gizi AI</h2>
+    <div class="recommendation">
+      <strong>Gemma 4 Adaptif</strong>
+      <p>Rekomendasi gizi akan muncul otomatis sesuai perubahan kondisi fisik anak.</p>
+    </div>
+    <a class="button" href="{{ url_for('children.index') }}">Lihat data anak</a>
+  </div>
+
+  <div class="span-7 wire-panel">
+    <h2>Data anak</h2>
+    <div class="empty-state">Daftar anak dan kategori risiko akan ditampilkan di sini.</div>
+  </div>
+
+  <div class="span-5 wire-panel">
+    <h2>Aksi cepat</h2>
+    <div class="form-actions">
+      <a class="button primary" href="{{ url_for('children.new_child') }}">Daftarkan anak</a>
+      <a class="button" href="{{ url_for('children.index') }}">Lihat pengukuran</a>
+    </div>
+  </div>
+</section>
 {% endblock %}

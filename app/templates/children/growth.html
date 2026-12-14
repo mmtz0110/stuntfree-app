@@ -1,72 +1,94 @@
 {% extends "base.html" %}
+{% block title %}Pengukuran - Stuntfree{% endblock %}
+{% block page_title %}Pengukuran Pertumbuhan{% endblock %}
 {% block content %}
-<h1>Pengukuran Pertumbuhan</h1>
-<h2>{{ child.data.get("nama_anak", "Tanpa nama") }}</h2>
-<p>Masukkan data pengukuran terbaru untuk anak yang dipilih.</p>
-{% if can_measure %}
-<form method="post" action="{{ url_for('children.add_growth_log', child_id=child.id) }}">
-  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-  <p>
-    <label for="usia_bulan">Usia (bulan)</label><br>
-    <input id="usia_bulan" type="number" min="0" max="59" value="{{ usia_bulan }}" readonly>
-  </p>
-  <p>
-    <label for="berat_badan">Berat badan (kg)</label><br>
-    <input id="berat_badan" name="berat_badan" type="number" min="0" step="0.01" required>
-  </p>
-  <p>
-    <label for="tinggi_badan">Tinggi badan (cm)</label><br>
-    <input id="tinggi_badan" name="tinggi_badan" type="number" min="0" step="0.01" required>
-  </p>
-  <button type="submit">Simpan pengukuran</button>
-</form>
-{% else %}
-<p role="status">Usia anak saat ini {{ usia_bulan }} bulan. Pengukuran hanya mendukung anak usia 0-59 bulan.</p>
-{% endif %}
+<section class="wire-grid">
+  <div class="span-12 wire-panel">
+    <h2>{{ child.data.get("nama_anak", "Tanpa nama") }}</h2>
+  </div>
 
-<h2>Rekomendasi adaptif Gemma</h2>
-{% if recommendations %}
-{% for recommendation in recommendations %}
-<article>
-  <p><strong>{{ recommendation.data.get("kategori", "-") }}</strong></p>
-  <p>{{ recommendation.data.get("nama_rekomendasi", "-") }}</p>
-  <p><small>{{ recommendation.data.get("tanggal", "-") }}</small></p>
-</article>
-{% endfor %}
-{% else %}
-<p>Belum ada rekomendasi AI.</p>
-{% endif %}
+  {% if can_measure %}
+  <div class="span-5 wire-panel">
+    <h2>Input pengukuran</h2>
+    <form method="post" action="{{ url_for('children.add_growth_log', child_id=child.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="form-grid">
+        <div class="form-field full">
+          <label for="usia_bulan">Usia (bulan)</label>
+          <input id="usia_bulan" type="number" min="0" max="59" value="{{ usia_bulan }}" readonly>
+        </div>
+        <div class="form-field">
+          <label for="berat_badan">Berat badan (kg)</label>
+          <input id="berat_badan" name="berat_badan" type="number" min="0" step="0.01" required>
+        </div>
+        <div class="form-field">
+          <label for="tinggi_badan">Tinggi badan (cm)</label>
+          <input id="tinggi_badan" name="tinggi_badan" type="number" min="0" step="0.01" required>
+        </div>
+      </div>
+      <div class="form-actions"><button class="primary" type="submit">Simpan pengukuran</button></div>
+    </form>
+  </div>
+  {% else %}
+  <div class="span-5 wire-panel">
+    <h2>Pengukuran tidak tersedia</h2>
+    <p role="status">Usia anak saat ini {{ usia_bulan }} bulan. Pengukuran hanya mendukung anak usia 0-59 bulan.</p>
+  </div>
+  {% endif %}
 
-<h2>Riwayat pengukuran</h2>
-{% if growth_logs %}
-<table>
-  <thead>
-    <tr>
-      <th scope="col">Tanggal ukur</th>
-      <th scope="col">Usia (bulan)</th>
-      <th scope="col">Berat (kg)</th>
-      <th scope="col">Tinggi (cm)</th>
-      <th scope="col">Status</th>
-      <th scope="col">Estimasi pemulihan ke normal</th>
-    </tr>
-  </thead>
-  <tbody>
-{% for log in growth_logs %}
-    <tr>
-      <td>{{ log.data.get("tanggal_ukur", "-") }}</td>
-      <td>{{ log.data.get("usia_bulan", "-") }}</td>
-      <td>{{ log.data.get("berat_badan", "-") }}</td>
-      <td>{{ log.data.get("tinggi_badan", "-") }}</td>
-      <td>{{ log.data.get("status_stunting", "-") }}</td>
-      {% set recovery_months = log.data.get("prediksi_durasi") %}
-      <td>{% if recovery_months is not none %}{{ recovery_months }} bulan{% else %}-{% endif %}</td>
-    </tr>
-{% endfor %}
-  </tbody>
-</table>
-<p>Durasi ini memperkirakan waktu dari status stunting atau risiko stunting hingga normal. Contoh: 6 berarti sekitar 6 bulan.</p>
-{% else %}
-<p>Belum ada riwayat pengukuran.</p>
-{% endif %}
-<p><a href="{{ url_for('children.index') }}">Pilih anak lain</a></p>
+  <div class="span-7 wire-panel">
+    <h2>Visualisasi pertumbuhan</h2>
+    <div class="placeholder-chart"></div>
+  </div>
+
+  <div class="span-5 wire-panel">
+    <h2>Rekomendasi adaptif Gemma</h2>
+    {% if recommendations %}
+      {% for recommendation in recommendations %}
+      <article class="recommendation">
+        <strong>{{ recommendation.data.get("kategori", "-") }}</strong>
+        <p>{{ recommendation.data.get("nama_rekomendasi", "-") }}</p>
+      </article>
+      {% endfor %}
+    {% else %}
+      <div class="empty-state">Gemma akan menghasilkan saran gizi otomatis setelah pengukuran disimpan.</div>
+    {% endif %}
+  </div>
+
+  <div class="span-7 wire-panel">
+    <h2>Estimasi pemulihan</h2>
+    <div class="metric-grid">
+      <div class="metric"><span class="metric-label">Status terbaru</span><strong class="metric-value">[-]</strong></div>
+      <div class="metric"><span class="metric-label">Durasi</span><strong class="metric-value">[- bulan]</strong></div>
+      <div class="metric"><span class="metric-label">Risiko</span><strong class="metric-value">[-]</strong></div>
+      <div class="metric"><span class="metric-label">Pemantauan</span><strong class="metric-value">[-]</strong></div>
+    </div>
+  </div>
+
+  <div class="span-12 wire-panel">
+    <h2>Riwayat pengukuran</h2>
+    {% if growth_logs %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Tanggal ukur</th><th>Usia (bulan)</th><th>Berat (kg)</th><th>Tinggi (cm)</th><th>Status</th><th>Estimasi pemulihan ke normal</th></tr></thead>
+        <tbody>
+        {% for log in growth_logs %}
+          <tr>
+            <td>{{ log.data.get("tanggal_ukur", "-") }}</td>
+            <td>{{ log.data.get("usia_bulan", "-") }}</td>
+            <td>{{ log.data.get("berat_badan", "-") }}</td>
+            <td>{{ log.data.get("tinggi_badan", "-") }}</td>
+            <td>{{ log.data.get("status_stunting", "-") }}</td>
+            {% set recovery_months = log.data.get("prediksi_durasi") %}
+            <td>{% if recovery_months is not none %}{{ recovery_months }} bulan{% else %}-{% endif %}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">Belum ada riwayat pengukuran.</div>
+    {% endif %}
+  </div>
+</section>
 {% endblock %}
