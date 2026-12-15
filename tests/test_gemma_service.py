@@ -1,31 +1,38 @@
 import unittest
+from unittest.mock import patch
 
-from app.services.gemma_service import build_adaptive_prompt, _fallback_recommendation
+import app.services.gemma_service as gemma_module
 
 
 class GemmaAdaptivePromptTests(unittest.TestCase):
-    def test_normal_status_prompt_emphasizes_maintenance(self):
-        prompt = build_adaptive_prompt("Normal", 24, 12.5, 88.0, 1, 0.0)
-        self.assertIn("pertahankan", prompt.lower())
-        self.assertIn("24 bulan", prompt)
+    def test_adaptive_recommendation_sends_latest_measurement_to_gemma(self):
+        calls = []
 
-    def test_stunting_status_prompt_emphasizes_medical_referral(self):
-        prompt = build_adaptive_prompt(
-            "Sangat Pendek (Severely Stunted)", 18, 8.4, 74.0, 0, 6.0
+        class FakeGemmaService:
+            def generate_rekomendasi(self, *args, **kwargs):
+                calls.append((args, kwargs))
+                return {"degraded": False, "teks": "Pantau pertumbuhan."}
+
+        with patch.object(gemma_module, "gemma_service", FakeGemmaService(), create=True):
+            recommendation = gemma_module.generate_adaptive_recommendation(
+                "Pendek", 30, 10.2, 84.0, 1
+            )
+
+        self.assertEqual(recommendation, "Pantau pertumbuhan.")
+        self.assertEqual(
+            calls,
+            [
+                (
+                    (),
+                    {
+                        "official_category": "Pendek",
+                        "usia_bulan": 30,
+                        "tinggi_cm": 84.0,
+                        "jenis_kelamin": 1,
+                        "berat_kg": 10.2,
+                    },
+                )
+            ],
         )
-        self.assertIn("segera", prompt.lower())
-        self.assertIn("dokter", prompt.lower())
-        self.assertIn("6 bulan", prompt)
-
-    def test_fallback_normal_status_is_safe_and_positive(self):
-        recommendation = _fallback_recommendation("Normal", 0.0)
-        self.assertIn("Pertahankan", recommendation)
-
-    def test_risk_status_prompt_emphasizes_prevention(self):
-        prompt = build_adaptive_prompt("Pendek (Stunted)", 30, 10.2, 84.0, 1, 3.5)
-        self.assertIn("pencegahan", prompt.lower())
-        self.assertIn("3.5 bulan", prompt)
-
-
 if __name__ == "__main__":
     unittest.main()

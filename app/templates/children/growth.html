@@ -25,6 +25,14 @@
           <label for="tinggi_badan">Tinggi badan (cm)</label>
           <input id="tinggi_badan" name="tinggi_badan" type="number" min="0" step="0.01" required>
         </div>
+        <div class="form-field full">
+          <label for="posisi_pengukuran">Posisi pengukuran</label>
+          <select id="posisi_pengukuran" name="posisi_pengukuran" required>
+            <option value="">Pilih posisi</option>
+            <option value="telentang">Telentang</option>
+            <option value="berdiri">Berdiri</option>
+          </select>
+        </div>
       </div>
       <div class="form-actions"><button class="primary" type="submit">Simpan pengukuran</button></div>
     </form>
@@ -56,13 +64,18 @@
   </div>
 
   <div class="span-7 wire-panel">
-    <h2>Estimasi pemulihan</h2>
-    <div class="metric-grid">
-      <div class="metric"><span class="metric-label">Status terbaru</span><strong class="metric-value">[-]</strong></div>
-      <div class="metric"><span class="metric-label">Durasi</span><strong class="metric-value">[- bulan]</strong></div>
-      <div class="metric"><span class="metric-label">Risiko</span><strong class="metric-value">[-]</strong></div>
-      <div class="metric"><span class="metric-label">Pemantauan</span><strong class="metric-value">[-]</strong></div>
-    </div>
+    <h2>Status terbaru</h2>
+    {% if growth_logs %}
+      {% set latest_log = growth_logs[0].data %}
+      <div class="metric-grid">
+        <div class="metric"><span class="metric-label">Klasifikasi PB/U atau TB/U</span><strong class="metric-value">{{ latest_log.get("status_stunting", "-") }}</strong></div>
+        <div class="metric"><span class="metric-label">Usia</span><strong class="metric-value">{{ latest_log.get("usia_bulan", "-") }} bulan</strong></div>
+        <div class="metric"><span class="metric-label">Berat badan</span><strong class="metric-value">{{ latest_log.get("berat_badan", "-") }} kg</strong></div>
+        <div class="metric"><span class="metric-label">Tinggi badan</span><strong class="metric-value">{{ latest_log.get("tinggi_badan", "-") }} cm</strong></div>
+      </div>
+    {% else %}
+      <div class="empty-state">Status dan pengukuran terbaru akan muncul setelah log pertama disimpan.</div>
+    {% endif %}
   </div>
 
   <div class="span-12 wire-panel">
@@ -70,7 +83,7 @@
     {% if growth_logs %}
     <div class="table-wrap">
       <table>
-        <thead><tr><th>Tanggal ukur</th><th>Usia (bulan)</th><th>Berat (kg)</th><th>Tinggi (cm)</th><th>Status</th><th>Estimasi pemulihan ke normal</th></tr></thead>
+        <thead><tr><th>Tanggal ukur</th><th>Usia (bulan)</th><th>Berat (kg)</th><th>Tinggi (cm)</th><th>Status PB/U atau TB/U</th></tr></thead>
         <tbody>
         {% for log in growth_logs %}
           <tr>
@@ -79,8 +92,6 @@
             <td>{{ log.data.get("berat_badan", "-") }}</td>
             <td>{{ log.data.get("tinggi_badan", "-") }}</td>
             <td>{{ log.data.get("status_stunting", "-") }}</td>
-            {% set recovery_months = log.data.get("prediksi_durasi") %}
-            <td>{% if recovery_months is not none %}{{ recovery_months }} bulan{% else %}-{% endif %}</td>
           </tr>
         {% endfor %}
         </tbody>

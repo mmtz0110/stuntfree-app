@@ -10,7 +10,7 @@ from app.models.recommendation_model import RecommendationModel
 from app.services.gemma_service import generate_adaptive_recommendation
 from app.services.age_service import age_in_months
 from app.services.growth_validation import validate_measurement_values
-from app.services.ml_service import MLService
+from ml_handoff.services.rule_engine_service import classify_all
 
 children_bp = Blueprint("children", __name__, url_prefix="/children")
 
@@ -93,8 +93,15 @@ def add_growth_log(child_id):
         berat = float(request.form["berat_badan"])
         tinggi = float(request.form["tinggi_badan"])
         jenis_kelamin = int(child.data["jenis_kelamin"])
+        posisi = request.form["posisi_pengukuran"]
         validate_measurement_values(usia, berat, tinggi, jenis_kelamin)
-        status, durasi = MLService.predict_stunting(usia, berat, tinggi, jenis_kelamin)
+        classification = classify_all(
+            usia, jenis_kelamin, tinggi, posisi, berat_kg=berat
+        )
+        height_result = classification["indikator"].get("pb_tb_u")
+        if not height_result:
+            raise ValueError("Klasifikasi PB/U atau TB/U tidak tersedia untuk pengukuran ini.")
+        status = height_result["category"]
         GrowthModel.add_log(
             anak_id=child_id,
             tanggal_ukur=waktu_ukur.isoformat(),
@@ -102,7 +109,7 @@ def add_growth_log(child_id):
             berat_badan=berat,
             tinggi_badan=tinggi,
             status_stunting=status,
-            prediksi_durasi=durasi,
+            prediksi_durasi=None,
         )
         recommendation = generate_adaptive_recommendation(
             status=status,
@@ -110,7 +117,6 @@ def add_growth_log(child_id):
             weight_kg=berat,
             height_cm=tinggi,
             gender=jenis_kelamin,
-            recovery_months=durasi,
         )
         try:
             RecommendationModel.create(

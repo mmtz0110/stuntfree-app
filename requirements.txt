@@ -9,3 +9,5 @@ Werkzeug==3.1.9
 appwrite==27.1.0
 python-dotenv==1.2.1
 google-genai==3.9.0
+numpy>=2.0,<3.0
+pandas>=2.2,<4.0

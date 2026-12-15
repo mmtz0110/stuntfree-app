@@ -1,0 +1,91 @@
+{
+  "trained_on": "2026-12-15",
+  "seed": 42,
+  "split": "stratified random 70/10/20",
+  "assumption": "each row is a different child (not verifiable)",
+  "clinically_validated": false,
+  "label_source": "Permenkes 2/2020 rules, posture-independent rows only; tables not fully verified against annex",
+  "sex_code": {
+    "female": 0,
+    "male": 1
+  },
+  "models": {
+    "xgb_pbu_tbu": {
+      "task": "pb_tb_u",
+      "features": [
+        "usia_bulan",
+        "sex_code",
+        "tinggi_cm"
+      ],
+      "classes": [
+        "Sangat pendek (severely stunted)",
+        "Pendek (stunted)",
+        "Normal",
+        "Tinggi"
+      ],
+      "trees": 1485
+    },
+    "xgb_bbu": {
+      "task": "bb_u",
+      "features": [
+        "usia_bulan",
+        "sex_code",
+        "berat_kg"
+      ],
+      "classes": [
+        "Berat badan sangat kurang (severely underweight)",
+        "Berat badan kurang (underweight)",
+        "Berat badan normal",
+        "Risiko berat badan lebih"
+      ],
+      "trees": 823
+    },
+    "xgb_bb_pb_tb": {
+      "task": "bb_pb_tb",
+      "features": [
+        "usia_bulan",
+        "sex_code",
+        "tinggi_cm",
+        "berat_kg"
+      ],
+      "classes": [
+        "Gizi buruk (severely wasted)",
+        "Gizi kurang (wasted)",
+        "Gizi baik (normal)",
+        "Berisiko gizi lebih (possible risk of overweight)",
+        "Gizi lebih (overweight)",
+        "Obesitas (obese)"
+      ],
+      "trees": 585
+    },
+    "xgb_imtu": {
+      "task": "imt_u",
+      "features": [
+        "usia_bulan",
+        "sex_code",
+        "tinggi_cm",
+        "berat_kg",
+        "imt"
+      ],
+      "classes": [
+        "Gizi buruk (severely wasted)",
+        "Gizi kurang (wasted)",
+        "Gizi baik (normal)",
+        "Berisiko gizi lebih (possible risk of overweight)",
+        "Gizi lebih (overweight)",
+        "Obesitas (obese)"
+      ],
+      "trees": 558
+    }
+  },
+  "versions": {
+    "xgboost": "3.4.1",
+    "scikit-learn": "1.9.1",
+    "joblib": "1.6.0"
+  },
+  "reference_sha256": {
+    "permenkes_2020_standards.json": "45d85eb253cda5bfa92d06d635f9ef134b8c32cdc59ac3f82c4668797d0de8a5",
+    "permenkes_2020_age_standards.csv": "9b98000daed125561d7996a32740bbf61a750b6206549f3224e075f9d09c1445",
+    "permenkes_2020_length_standards.csv": "dc1c1eaec49d69ddb37e2a9361fecd073aea85adc10679ecca25adb83961cb51"
+  }
+}
