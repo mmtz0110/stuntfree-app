@@ -19,6 +19,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import time
 from typing import Any
 
 from google import genai
@@ -29,6 +30,8 @@ from . import ai_validation as av
 logger = logging.getLogger(__name__)
 
 DEFAULT_MODEL = "gemma-4-26b-a4b-it"
+DEFAULT_FALLBACK_MODEL = "gemma-4-31b-it"
+RETRYABLE_STATUS_CODES = {429, 500, 502, 503, 504}
 
 
 class GemmaUnavailable(RuntimeError):
@@ -112,7 +115,17 @@ Aturan wajib:
 # --------------------------------------------------------------------------- #
 class GemmaService:
     def __init__(self) -> None:
-        self.model_name = os.environ.get("GEMINI_MODEL", DEFAULT_MODEL)
+        self.model_name = (
+            os.environ.get("GEMMA_MODEL")
+            or os.environ.get("GEMINI_MODEL")
+            or DEFAULT_MODEL
+        )
+        self.fallback_model = (
+            os.environ.get("GEMMA_FALLBACK_MODEL", DEFAULT_FALLBACK_MODEL).strip()
+            or None
+        )
+        self._api_client = None
+        self._api_key = None
 
     # -- infrastructure ----------------------------------------------------
     def _client(self):
@@ -124,7 +137,15 @@ class GemmaService:
         api_key = api_key or os.environ.get("GEMINI_API_KEY")
         if not api_key:
             raise GemmaUnavailable("GEMINI_API_KEY tidak dikonfigurasi.")
-        return genai.Client(api_key=api_key)
+        if self._api_client is None or self._api_key != api_key:
+            if self._api_client is not None:
+                self._api_client.close()
+            self._api_client = genai.Client(
+                api_key=api_key,
+                http_options=types.HttpOptions(timeout=30_000),
+            )
+            self._api_key = api_key
+        return self._api_client
 
     def _generate(self, system: str, payload: dict[str, Any], json_mode: bool = False) -> str:
         """Single model invocation point. Tests replace this method."""
@@ -134,14 +155,39 @@ class GemmaService:
             temperature=0.2,
             response_mime_type="application/json" if json_mode else "text/plain",
         )
-        try:
-            response = self._client().models.generate_content(
-                model=self.model_name, contents=contents, config=config
-            )
-        except GemmaUnavailable:
-            raise
-        except Exception as exc:  # noqa: BLE001 - provider/network failure
-            raise GemmaUnavailable(f"{type(exc).__name__}: {av.redact(exc, 120)}") from exc
+        models = [self.model_name]
+        if self.fallback_model and self.fallback_model != self.model_name:
+            models.append(self.fallback_model)
+
+        response = None
+        for model_index, model_name in enumerate(models):
+            attempts = 2 if model_index == 0 else 1
+            for attempt in range(attempts):
+                try:
+                    response = self._client().models.generate_content(
+                        model=model_name, contents=contents, config=config
+                    )
+                    break
+                except GemmaUnavailable:
+                    raise
+                except Exception as exc:  # noqa: BLE001 - provider/network failure
+                    status_code = getattr(exc, "code", None) or getattr(exc, "status_code", None)
+                    if attempt == 0 and status_code in RETRYABLE_STATUS_CODES:
+                        logger.warning(
+                            "gemma model %s returned transient status %s; retrying once",
+                            model_name,
+                            status_code,
+                        )
+                        time.sleep(0.5)
+                        continue
+                    if model_index == 0 and len(models) > 1 and status_code in RETRYABLE_STATUS_CODES:
+                        logger.warning("gemma primary model unavailable; trying fallback model %s", models[1])
+                        break
+                    raise GemmaUnavailable(
+                        f"{type(exc).__name__}: {av.redact(exc, 120)}"
+                    ) from exc
+            if response is not None:
+                break
         text = getattr(response, "text", None)
         if not text or not text.strip():
             raise GemmaUnavailable("Respons Gemma kosong.")

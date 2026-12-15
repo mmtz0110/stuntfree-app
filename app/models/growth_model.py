@@ -39,3 +39,20 @@ class GrowthModel:
                 Query.order_desc("tanggal_ukur"),
             ],
         )
+
+    @classmethod
+    def update_log(cls, row_id, data):
+        return appwrite.db.update_row(
+            database_id=appwrite.db_id,
+            table_id=cls.TABLE_ID,
+            row_id=row_id,
+            data=data,
+        )
+
+    @classmethod
+    def delete_log(cls, row_id):
+        return appwrite.db.delete_row(
+            database_id=appwrite.db_id,
+            table_id=cls.TABLE_ID,
+            row_id=row_id,
+        )

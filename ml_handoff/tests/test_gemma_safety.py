@@ -3,8 +3,10 @@
 The model call is mocked; the validators under test are the real ones.
 """
 import json
+from unittest.mock import Mock
 
 import pytest
+from flask import Flask
 
 from services import ai_validation as av
 from services.gemma_service import GemmaService, GemmaUnavailable
@@ -39,12 +41,43 @@ GOOD_REC = {
 
 
 class TestRecommendation:
+    def test_gemma_model_environment_setting_is_respected(self, monkeypatch):
+        monkeypatch.setenv("GEMMA_MODEL", "gemma-4-31b-it")
+        monkeypatch.delenv("GEMINI_MODEL", raising=False)
+
+        assert GemmaService().model_name == "gemma-4-31b-it"
+
+    def test_provider_client_is_reused(self, svc, monkeypatch):
+        client = object()
+        create_client = Mock(return_value=client)
+        monkeypatch.setattr("services.gemma_service.genai.Client", create_client)
+        app = Flask(__name__)
+        app.config["GEMINI_API_KEY"] = "test-key"
+
+        with app.app_context():
+            first = svc._client()
+            second = svc._client()
+
+        assert first is second is client
+        create_client.assert_called_once()
+        assert create_client.call_args.kwargs["api_key"] == "test-key"
+        assert create_client.call_args.kwargs["http_options"].timeout == 30_000
+
     def test_accepts_valid_grounded_answer(self, svc, monkeypatch):
         mock_generate(svc, monkeypatch, GOOD_REC)
         out = svc.generate_rekomendasi(CATEGORY, 18, 75.0, 1, z_score=-2.4)
         assert out["degraded"] is False
         assert len(out["saran"]) == 3
         assert out["official_category"] == CATEGORY
+
+    def test_accepts_severe_short_category_when_provider_returns_valid_answer(self, svc, monkeypatch):
+        category = "Sangat pendek (severely stunted)"
+        mock_generate(svc, monkeypatch, GOOD_REC)
+
+        out = svc.generate_rekomendasi(category, 18, 75.0, 0, berat_kg=8.5)
+
+        assert out["degraded"] is False
+        assert out["official_category"] == category
 
     def test_system_prompt_holds_no_user_data(self, svc, monkeypatch):
         calls = mock_generate(svc, monkeypatch, GOOD_REC)
@@ -102,6 +135,48 @@ class TestRecommendation:
         monkeypatch.setattr(svc, "_generate", boom)
         out = svc.generate_rekomendasi(CATEGORY, 18, 75.0, 1)
         assert out["degraded"] is True
+
+    def test_transient_provider_503_is_retried(self, svc, monkeypatch):
+        class TransientError(Exception):
+            code = 503
+
+        class Models:
+            def __init__(self):
+                self.calls = 0
+
+            def generate_content(self, **kwargs):
+                self.calls += 1
+                if self.calls == 1:
+                    raise TransientError("UNAVAILABLE")
+                return type("Response", (), {"text": "recovered"})()
+
+        models = Models()
+        monkeypatch.setattr(svc, "_client", lambda: type("Client", (), {"models": models})())
+        monkeypatch.setattr("services.gemma_service.time.sleep", lambda _delay: None)
+
+        assert svc._generate("system", {"x": 1}) == "recovered"
+        assert models.calls == 2
+
+    def test_503_falls_back_to_another_available_gemma_model(self, svc, monkeypatch):
+        class BusyError(Exception):
+            code = 503
+
+        class Models:
+            def __init__(self):
+                self.calls = []
+
+            def generate_content(self, **kwargs):
+                self.calls.append(kwargs["model"])
+                if kwargs["model"] == "gemma-test":
+                    raise BusyError("UNAVAILABLE")
+                return type("Response", (), {"text": "fallback model response"})()
+
+        models = Models()
+        monkeypatch.setattr(svc, "_client", lambda: type("Client", (), {"models": models})())
+        monkeypatch.setattr("services.gemma_service.time.sleep", lambda _delay: None)
+
+        assert svc._generate("system", {"x": 1}) == "fallback model response"
+        assert models.calls == ["gemma-test", "gemma-test", "gemma-4-31b-it"]
 
 
 class TestVision:
