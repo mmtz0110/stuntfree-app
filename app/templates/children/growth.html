@@ -5,6 +5,7 @@
 <section class="wire-grid">
   <div class="span-12 wire-panel">
     <h2>{{ child.data.get("nama_anak", "Tanpa nama") }}</h2>
+    <p>Tanggal lahir: {{ format_measurement_date(child.data.get("tanggal_lahir")) }}</p>
   </div>
 
   {% if can_measure %}
@@ -19,7 +20,7 @@
         </div>
         <div class="form-field">
           <label for="berat_badan">Berat badan (kg)</label>
-          <input id="berat_badan" name="berat_badan" type="number" min="0" step="0.01" required>
+          <input id="berat_badan" name="berat_badan" type="number" min="0.5" max="50" step="0.01" inputmode="decimal" required>
         </div>
         <div class="form-field">
           <label for="tinggi_badan">Tinggi badan (cm)</label>
@@ -87,10 +88,10 @@
         <tbody>
         {% for log in growth_logs %}
           <tr>
-            <td>{{ log.data.get("tanggal_ukur", "-") }}</td>
+            <td>{{ format_measurement_date(log.data.get("tanggal_ukur")) }}</td>
             <td>{{ log.data.get("usia_bulan", "-") }}</td>
-            <td>{{ log.data.get("berat_badan", "-") }}</td>
-            <td>{{ log.data.get("tinggi_badan", "-") }}</td>
+            <td>{{ format_measurement_value(log.data.get("berat_badan")) }}</td>
+            <td>{{ format_measurement_value(log.data.get("tinggi_badan")) }}</td>
             <td>{{ log.data.get("status_stunting", "-") }}</td>
           </tr>
         {% endfor %}

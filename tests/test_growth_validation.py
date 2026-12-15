@@ -1,6 +1,7 @@
 import unittest
 
 from app.services.growth_validation import (
+    parse_weight_kg,
     validate_measurement_age_and_gender,
     validate_measurement_values,
 )
@@ -13,6 +14,19 @@ class GrowthValidationTests(unittest.TestCase):
 
     def test_accepts_plausible_measurement_values(self):
         self.assertIsNone(validate_measurement_values(24, 12.5, 87.0, 1))
+
+    def test_weight_accepts_decimal_and_limits_precision_to_two_places(self):
+        self.assertEqual(parse_weight_kg("12.3"), 12.3)
+        self.assertEqual(parse_weight_kg("12.345"), 12.35)
+
+    def test_weight_accepts_local_decimal_separator(self):
+        self.assertEqual(parse_weight_kg("12,34"), 12.34)
+
+    def test_weight_rejects_non_numeric_and_non_finite_values(self):
+        with self.assertRaises(ValueError):
+            parse_weight_kg("bukan angka")
+        with self.assertRaises(ValueError):
+            parse_weight_kg("NaN")
 
     def test_rejects_unrealistic_weight_and_height(self):
         with self.assertRaisesRegex(ValueError, "Berat badan"):

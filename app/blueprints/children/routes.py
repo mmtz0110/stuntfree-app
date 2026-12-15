@@ -9,7 +9,8 @@ from app.models.growth_model import GrowthModel
 from app.models.recommendation_model import RecommendationModel
 from app.services.gemma_service import generate_adaptive_recommendation
 from app.services.age_service import age_in_months
-from app.services.growth_validation import validate_measurement_values
+from app.services.growth_validation import parse_weight_kg, validate_measurement_values
+from app.services.dashboard_service import format_measurement_date, format_measurement_value
 from ml_handoff.services.rule_engine_service import classify_all
 
 children_bp = Blueprint("children", __name__, url_prefix="/children")
@@ -27,6 +28,8 @@ def index():
         "children/index.html",
         children=docs.rows,
         growth_logs_by_child=growth_logs_by_child,
+        format_measurement_date=format_measurement_date,
+        format_measurement_value=format_measurement_value,
     )
 
 
@@ -77,6 +80,8 @@ def growth_form(child_id):
         recommendations=recommendations.rows,
         usia_bulan=usia_bulan,
         can_measure=0 <= usia_bulan <= 59,
+        format_measurement_date=format_measurement_date,
+        format_measurement_value=format_measurement_value,
     )
 
 
@@ -90,7 +95,7 @@ def add_growth_log(child_id):
     try:
         waktu_ukur = datetime.now()
         usia = age_in_months(child.data["tanggal_lahir"], waktu_ukur.date())
-        berat = float(request.form["berat_badan"])
+        berat = parse_weight_kg(request.form["berat_badan"])
         tinggi = float(request.form["tinggi_badan"])
         jenis_kelamin = int(child.data["jenis_kelamin"])
         posisi = request.form["posisi_pengukuran"]

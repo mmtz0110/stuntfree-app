@@ -6,30 +6,125 @@
   <div class="span-12 wire-panel">
     <h2>Ringkasan</h2>
     <div class="metric-grid">
-      <div class="metric"><span class="metric-label">Jumlah anak</span><strong class="metric-value">[0]</strong></div>
-      <div class="metric"><span class="metric-label">Pengukuran terbaru</span><strong class="metric-value">[-]</strong></div>
-      <div class="metric"><span class="metric-label">Risiko stunting</span><strong class="metric-value">[-]</strong></div>
-      <div class="metric"><span class="metric-label">Rekomendasi AI</span><strong class="metric-value">[-]</strong></div>
+      <div class="metric"><span class="metric-label">Jumlah anak</span><strong class="metric-value">{{ child_count }}</strong></div>
+      <div class="metric"><span class="metric-label">Pengukuran terbaru</span><strong class="metric-value">{{ latest_measurement }}</strong></div>
+      <div class="metric"><span class="metric-label">Anak berstatus pendek</span><strong class="metric-value">{{ risk_count }}</strong></div>
+      <div class="metric"><span class="metric-label">Rekomendasi tersimpan</span><strong class="metric-value">{{ recommendation_count }}</strong></div>
     </div>
+  </div>
+
+  {% if data_error %}
+  <div class="span-12 flash" role="alert">Sebagian data dashboard gagal dimuat. Periksa koneksi Appwrite, lalu muat ulang halaman.</div>
+  {% endif %}
+
+  <div class="span-12 wire-panel">
+    <form class="dashboard-child-filter" method="get" action="{{ url_for('dashboard.index') }}">
+      <div class="form-field">
+        <label for="dashboard-child">Pilih anak untuk pemantauan dan rekomendasi</label>
+        <select id="dashboard-child" name="child_id" {% if not children %}disabled{% endif %}>
+          {% for child in children %}
+          <option value="{{ child.id }}" {% if child.id == selected_child_id %}selected{% endif %}>
+            {{ child.data.get("nama_anak", "Tanpa nama") }}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+      <button type="submit" {% if not children %}disabled{% endif %}>Terapkan</button>
+    </form>
   </div>
 
   <div class="span-8 wire-panel">
     <h2>Pemantauan pertumbuhan</h2>
-    <div class="placeholder-chart"></div>
+    {% if selected_child %}
+      <p class="dashboard-selection">Data {{ selected_child.data.get("nama_anak", "anak terpilih") }}</p>
+      {% if growth_chart.height.points or growth_chart.weight.points %}
+      <div class="growth-chart-wrap">
+        <svg class="growth-chart" viewBox="0 0 680 232" role="img" aria-labelledby="growth-chart-title growth-chart-desc">
+          <title id="growth-chart-title">Grafik pertumbuhan {{ selected_child.data.get("nama_anak", "anak") }}</title>
+          <desc id="growth-chart-desc">Garis tinggi badan dalam sentimeter dan berat badan dalam kilogram berdasarkan tanggal pengukuran.</desc>
+          <line class="chart-gridline" x1="42" y1="28" x2="630" y2="28"></line>
+          <line class="chart-gridline" x1="42" y1="94" x2="630" y2="94"></line>
+          <line class="chart-gridline" x1="42" y1="132" x2="630" y2="132"></line>
+          <line class="chart-gridline" x1="42" y1="198" x2="630" y2="198"></line>
+          {% if growth_chart.height.points %}
+          <text class="chart-axis" x="2" y="32">{{ growth_chart.height.scale_top }}</text>
+          <text class="chart-axis" x="2" y="98">{{ growth_chart.height.scale_bottom }}</text>
+          {% endif %}
+          {% if growth_chart.weight.points %}
+          <text class="chart-axis" x="2" y="136">{{ growth_chart.weight.scale_top }}</text>
+          <text class="chart-axis" x="2" y="202">{{ growth_chart.weight.scale_bottom }}</text>
+          {% endif %}
+          {% if growth_chart.height.polyline %}
+          <polyline class="chart-line chart-height" points="{{ growth_chart.height.polyline }}"></polyline>
+          {% for point in growth_chart.height.points %}
+          <circle class="chart-point chart-height" cx="{{ point.x }}" cy="{{ point.y }}" r="4"><title>{{ point.date }}: {{ point.value }} cm</title></circle>
+          {% endfor %}
+          {% endif %}
+          {% if growth_chart.weight.polyline %}
+          <polyline class="chart-line chart-weight" points="{{ growth_chart.weight.polyline }}"></polyline>
+          {% for point in growth_chart.weight.points %}
+          <circle class="chart-point chart-weight" cx="{{ point.x }}" cy="{{ point.y }}" r="4"><title>{{ point.date }}: {{ point.value }} kg</title></circle>
+          {% endfor %}
+          {% endif %}
+        </svg>
+      </div>
+      <ul class="chart-legend" aria-label="Seri grafik">
+        {% if growth_chart.height.points %}<li><span class="legend-mark legend-height"></span>Tinggi badan (cm)</li>{% endif %}
+        {% if growth_chart.weight.points %}<li><span class="legend-mark legend-weight"></span>Berat badan (kg)</li>{% endif %}
+      </ul>
+      <div class="chart-dates" aria-label="Tanggal pengukuran">
+        {% for label in growth_chart.labels %}<span>{{ label }}</span>{% endfor %}
+      </div>
+      <p class="chart-note">Skala tinggi dan berat dibaca pada jalur masing-masing.</p>
+      {% else %}
+      <div class="empty-state">Belum ada riwayat pengukuran untuk anak ini.</div>
+      {% endif %}
+    {% else %}
+      <div class="empty-state">Daftarkan anak untuk melihat pemantauan pertumbuhan.</div>
+    {% endif %}
   </div>
 
   <div class="span-4 wire-panel">
     <h2>Rekomendasi gizi AI</h2>
-    <div class="recommendation">
-      <strong>Gemma 4 Adaptif</strong>
-      <p>Rekomendasi gizi akan muncul otomatis sesuai perubahan kondisi fisik anak.</p>
-    </div>
-    <a class="button" href="{{ url_for('children.index') }}">Lihat data anak</a>
+    {% if selected_child and selected_recommendations %}
+      {% set recommendation = selected_recommendations[0].data %}
+      <article class="recommendation">
+        <strong>{{ recommendation.get("kategori", "Rekomendasi") }}</strong>
+        <p>{{ recommendation.get("nama_rekomendasi", "-") }}</p>
+        {% if recommendation.get("tanggal") %}<small>{{ recommendation.get("tanggal")[:10] }}</small>{% endif %}
+      </article>
+      <a class="button" href="{{ url_for('children.growth_form', child_id=selected_child.id) }}">Buka pengukuran anak</a>
+    {% elif selected_child %}
+      <div class="empty-state">Belum ada rekomendasi. Simpan pengukuran untuk anak ini agar rekomendasi dibuat.</div>
+    {% else %}
+      <div class="empty-state">Rekomendasi akan tampil setelah anak terdaftar dan memiliki pengukuran.</div>
+    {% endif %}
   </div>
 
   <div class="span-7 wire-panel">
     <h2>Data anak</h2>
-    <div class="empty-state">Daftar anak dan kategori risiko akan ditampilkan di sini.</div>
+    {% if children %}
+    <div class="child-list">
+      {% for child in children %}
+      {% set child_logs = growth_logs_by_child.get(child.id, []) %}
+      <article class="child-row">
+        <div>
+          <h3>{{ child.data.get("nama_anak", "Tanpa nama") }}</h3>
+          {% if child_logs %}
+          <p>Status terakhir: {{ child_logs[0].data.get("status_stunting", "-") }}</p>
+          {% else %}
+          <p>Belum ada pengukuran</p>
+          {% endif %}
+        </div>
+        <a class="button" href="{{ url_for('children.growth_form', child_id=child.id) }}">Buka data</a>
+      </article>
+      {% endfor %}
+    </div>
+    {% elif data_error %}
+    <div class="empty-state">Daftar anak tidak dapat dimuat. Coba muat ulang halaman.</div>
+    {% else %}
+    <div class="empty-state">Belum ada data anak. Daftarkan anak terlebih dahulu.</div>
+    {% endif %}
   </div>
 
   <div class="span-5 wire-panel">

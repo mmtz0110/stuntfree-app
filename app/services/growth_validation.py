@@ -1,7 +1,25 @@
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
+
+
 MIN_WEIGHT_KG = 0.5
 MAX_WEIGHT_KG = 50.0
 MIN_HEIGHT_CM = 30.0
 MAX_HEIGHT_CM = 150.0
+
+
+def parse_weight_kg(value) -> float:
+    text = str(value).strip()
+    if "," in text:
+        if "." in text or text.count(",") != 1:
+            raise ValueError("Format berat badan tidak valid.")
+        text = text.replace(",", ".")
+    try:
+        weight = Decimal(text)
+        if not weight.is_finite():
+            raise ValueError("Berat badan harus berupa angka yang valid.")
+        return float(weight.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
+    except InvalidOperation as exc:
+        raise ValueError("Berat badan harus berupa angka yang valid.") from exc
 
 
 def validate_measurement_age_and_gender(age_months: int, gender: int) -> None:

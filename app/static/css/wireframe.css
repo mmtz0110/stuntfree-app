@@ -23,6 +23,8 @@ body {
 }
 
 button, input, select { font: inherit; }
+select { cursor: pointer; }
+button:disabled, select:disabled { cursor: not-allowed; }
 
 .app-shell {
   min-height: 100vh;
@@ -284,6 +286,42 @@ button.primary, .button.primary {
 .recommendation strong { display: block; margin-bottom: 6px; }
 .recommendation p { margin: 0; }
 
+.dashboard-child-filter {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 12px;
+}
+
+.dashboard-child-filter button { min-width: 120px; }
+.dashboard-selection { margin: -8px 0 12px; color: var(--muted); }
+.growth-chart-wrap { width: 100%; overflow-x: auto; }
+.growth-chart { display: block; width: 100%; min-width: 420px; height: auto; }
+.chart-gridline { stroke: var(--line-light); stroke-width: 1; }
+.chart-axis { fill: var(--muted); font-size: 10px; }
+.chart-line { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.chart-point { stroke: var(--surface); stroke-width: 2; }
+.chart-line.chart-height { stroke: #176b5b; }
+.chart-point.chart-height { fill: #176b5b; }
+.chart-line.chart-weight { stroke: #a4492b; }
+.chart-point.chart-weight { fill: #a4492b; }
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  list-style: none;
+  margin: 8px 0;
+  padding: 0;
+  font-size: 13px;
+}
+.chart-legend li { display: flex; align-items: center; gap: 7px; }
+.legend-mark { width: 18px; height: 3px; }
+.legend-height { background: #176b5b; }
+.legend-weight { background: #a4492b; }
+.chart-dates { display: flex; justify-content: space-between; gap: 8px; overflow-x: auto; color: var(--muted); font-size: 11px; }
+.chart-dates span { white-space: nowrap; }
+.chart-note { color: var(--muted); font-size: 12px; margin-bottom: 0; }
+
 .empty-state {
   border: 1px dashed var(--line);
   padding: 24px;
@@ -344,6 +382,8 @@ button.primary, .button.primary {
   .app-main { padding: 16px; }
   .topbar { align-items: flex-start; gap: 12px; }
   .metric-grid, .form-grid { grid-template-columns: 1fr; }
+  .dashboard-child-filter { grid-template-columns: 1fr; }
+  .dashboard-child-filter button { width: 100%; }
   .auth-layout { grid-template-columns: 1fr; }
   .auth-aside { min-height: 100vh; padding: 24px; }
   .auth-visual { display: none; }
