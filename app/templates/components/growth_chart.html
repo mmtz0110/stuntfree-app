@@ -1,0 +1,38 @@
+{% if growth_chart.height.points or growth_chart.weight.points %}
+<div class="growth-chart-wrap">
+  <svg class="growth-chart" viewBox="0 0 680 232" role="img" aria-labelledby="growth-chart-title growth-chart-desc">
+    <title id="growth-chart-title">Grafik pertumbuhan {{ chart_name }}</title>
+    <desc id="growth-chart-desc">Garis tinggi badan dalam sentimeter dan berat badan dalam kilogram berdasarkan tanggal pengukuran.</desc>
+    <line class="chart-gridline" x1="42" y1="28" x2="630" y2="28"></line>
+    <line class="chart-gridline" x1="42" y1="94" x2="630" y2="94"></line>
+    <line class="chart-gridline" x1="42" y1="132" x2="630" y2="132"></line>
+    <line class="chart-gridline" x1="42" y1="198" x2="630" y2="198"></line>
+    {% if growth_chart.height.points %}
+    <text class="chart-axis" x="2" y="32">{{ growth_chart.height.scale_top }}</text>
+    <text class="chart-axis" x="2" y="98">{{ growth_chart.height.scale_bottom }}</text>
+    <polyline class="chart-line chart-height" points="{{ growth_chart.height.polyline }}"></polyline>
+    {% for point in growth_chart.height.points %}
+    <circle class="chart-point chart-height" cx="{{ point.x }}" cy="{{ point.y }}" r="4"><title>{{ point.date }}: {{ point.value }} cm</title></circle>
+    {% endfor %}
+    {% endif %}
+    {% if growth_chart.weight.points %}
+    <text class="chart-axis" x="2" y="136">{{ growth_chart.weight.scale_top }}</text>
+    <text class="chart-axis" x="2" y="202">{{ growth_chart.weight.scale_bottom }}</text>
+    <polyline class="chart-line chart-weight" points="{{ growth_chart.weight.polyline }}"></polyline>
+    {% for point in growth_chart.weight.points %}
+    <circle class="chart-point chart-weight" cx="{{ point.x }}" cy="{{ point.y }}" r="4"><title>{{ point.date }}: {{ point.value }} kg</title></circle>
+    {% endfor %}
+    {% endif %}
+  </svg>
+</div>
+<ul class="chart-legend" aria-label="Seri grafik">
+  {% if growth_chart.height.points %}<li><span class="legend-mark legend-height"></span>Tinggi badan (cm)</li>{% endif %}
+  {% if growth_chart.weight.points %}<li><span class="legend-mark legend-weight"></span>Berat badan (kg)</li>{% endif %}
+</ul>
+<div class="chart-dates" aria-label="Tanggal pengukuran">
+  {% for label in growth_chart.labels %}<span>{{ label }}</span>{% endfor %}
+</div>
+<p class="chart-note">Skala tinggi dan berat dibaca pada jalur masing-masing.</p>
+{% else %}
+<div class="empty-state">Belum ada riwayat pengukuran untuk anak ini.</div>
+{% endif %}

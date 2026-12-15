@@ -6,7 +6,7 @@
   <div class="span-12 wire-panel">
     <div class="form-actions" style="justify-content:space-between;margin-top:0">
       <h2 style="margin:0">Daftar anak terdaftar</h2>
-      <a class="button primary" href="{{ url_for('children.new_child') }}">Daftarkan anak baru</a>
+      <button class="primary" type="button" data-dialog-open="child-create-dialog">Daftarkan anak baru</button>
     </div>
   </div>
 
@@ -49,4 +49,5 @@
   </div>
   {% endfor %}
 </section>
+{% include "components/add_child_dialog.html" %}
 {% endblock %}

@@ -17,7 +17,6 @@
     <nav class="side-nav" aria-label="Navigasi utama">
       <a href="{{ url_for('dashboard.index') }}">Dashboard</a>
       <a href="{{ url_for('children.index') }}">Data anak</a>
-      <a href="{{ url_for('children.new_child') }}">Tambah anak</a>
       <form method="post" action="{{ url_for('auth.logout') }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <button type="submit">Keluar</button>
@@ -45,5 +44,6 @@
   </main>
 </div>
 {% endif %}
+<script src="{{ url_for('static', filename='js/dialogs.js') }}" defer></script>
 </body>
 </html>
