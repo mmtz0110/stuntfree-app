@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Registrasi - Stuntfree{% endblock %}
+{% block content %}
+<div class="auth-layout auth-register">
+  <aside class="auth-aside">
+    <div class="auth-card">
+      {% include "components/brand.html" %}
+      <h1>Buat Akun Baru</h1>
+      <p>Lengkapi data di bawah untuk mulai menggunakan StunFree AI Assistant.</p>
+      {% include "components/flashes.html" %}
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-grid">
+          <div class="form-field full"><label for="nama">Nama Lengkap</label><input id="nama" name="nama" autocomplete="name" required value="{{ request.form.get('nama', '') }}"></div>
+          <div class="form-field full"><label for="email">Alamat Email</label><input id="email" name="email" type="email" autocomplete="email" required value="{{ request.form.get('email', '') }}"></div>
+          <div class="form-field full"><label for="password">Kata Sandi</label><input id="password" name="password" type="password" autocomplete="new-password" required></div>
+          <div class="form-field full" data-password-confirmation hidden>
+            <label for="confirm-password">Konfirmasi Kata Sandi</label>
+            <input id="confirm-password" type="password" autocomplete="new-password" aria-describedby="confirm-error">
+            <small id="confirm-error" hidden>Kata sandi tidak cocok, silakan periksa kembali.</small>
+          </div>
+          <div class="form-field full"><label for="phone">Nomor Telepon</label><input id="phone" name="phone" type="tel" autocomplete="tel" required value="{{ request.form.get('phone', '') }}"></div>
+          <div class="form-field full"><label for="role">Peran</label><select id="role" name="role"><option value="orang_tua">Orang tua</option></select></div>
+        </div>
+        <div class="form-actions">
+          <button class="primary" type="submit">Daftar</button>
+        </div>
+      </form>
+      <p class="auth-switch">Sudah punya akun? <a href="{{ url_for('auth.login') }}">Masuk di sini</a></p>
+    </div>
+  </aside>
+  {% set visual_label = "Mulai Gratis Hari Ini" %}
+  {% set visual_title = "Wujudkan Tumbuh Kembang Anak yang Optimal" %}
+  {% set visual_caption = "Buat akun untuk menyimpan riwayat pertumbuhan balita Anda." %}
+  {% include "auth/visual.html" %}
+</div>
+{% endblock %}

@@ -1,0 +1,17 @@
+<aside class="auth-visual">
+  <div>
+    <span class="pill">{{ visual_label }}</span>
+    <h2>{{ visual_title }}</h2>
+  </div>
+  <div class="auth-art">
+    <img src="{{ url_for('static', filename='img/10cda55a3ed706a2.png') }}" alt="Ilustrasi ibu dan balita">
+    <div class="art-caption">
+      {% if request.endpoint == 'auth.login' %}
+        <img src="/static/img/030a058a9eb7f165.svg" alt=""><span><small>Pemantauan Aktif</small>Grafik Pertumbuhan</span>
+      {% else %}
+        <img src="/static/img/5ca85bbe5d46c3a4.svg" alt=""><span><small>Panduan Gizi Harian</small>Rekomendasi Menu</span>
+      {% endif %}
+    </div>
+  </div>
+  <p>{{ visual_caption }}</p>
+</aside>

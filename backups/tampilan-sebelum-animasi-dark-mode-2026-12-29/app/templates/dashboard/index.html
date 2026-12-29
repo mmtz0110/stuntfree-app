@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/reminder.css') }}">{% endblock %}
+{% block title %}Dashboard - Stuntfree{% endblock %}
+{% block page_title %}Dashboard Pertumbuhan{% endblock %}
+{% block content %}
+{% set latest = selected_logs[0].data if selected_logs else {} %}
+{% if data_error %}
+  <p class="flash flash-danger" role="alert">Sebagian data dashboard gagal dimuat. Coba muat ulang halaman.</p>
+{% endif %}
+<section class="dashboard-layout" aria-label="Prediksi dan pertumbuhan">
+  <aside class="wire-panel child-controls">
+    <h2>Data Anak</h2>
+    {% if children %}
+      <form class="dashboard-child-filter" method="get" action="{{ url_for('dashboard.index') }}">
+        <div class="form-field">
+          <label for="dashboard-child">Pilih anak</label>
+          <select id="dashboard-child" name="child_id">
+            {% for child in children %}
+              <option value="{{ child.id }}" {% if child.id == selected_child_id %}selected{% endif %}>{{ child.data.get("nama_anak", "Tanpa nama") }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <button type="submit">Terapkan</button>
+      </form>
+      {% if latest %}
+        <dl class="child-measurements">
+          <div><dt>Usia saat diukur</dt><dd>{{ latest.get("usia_bulan", "–") }} bulan</dd></div>
+          <div><dt>Tinggi badan</dt><dd>{{ latest.get("tinggi_badan", "–") }} cm</dd></div>
+          <div><dt>Berat badan</dt><dd>{{ latest.get("berat_badan", "–") }} kg</dd></div>
+        </dl>
+      {% endif %}
+      <a class="button primary" href="{{ url_for('children.growth_form', child_id=selected_child.id) }}">Pengukuran anak</a>
+    {% else %}
+      <p>Tambahkan profil anak untuk mulai memantau pertumbuhannya.</p>
+    {% endif %}
+    <button class="{{ 'primary' if not children else '' }}" type="button" data-dialog-open="child-create-dialog">Tambah anak</button>
+  </aside>
+
+  <div class="dashboard-results">
+    {% if latest %}
+      {% set status = latest.get("status_stunting") or "Belum tersedia" %}
+      <section class="wire-panel result-panel">
+        <div class="result-heading">
+          <div><small>Analisis tumbuh kembang</small><h2>Hasil Prediksi: {{ selected_child.data.get("nama_anak", "Anak") }}</h2></div>
+          <span class="pill{% if 'pendek' in status|lower %} pill-risk{% endif %}">{{ status }}</span>
+        </div>
+        {% if summary_token %}{% include "components/ai_summary.html" %}{% endif %}
+        <button class="ask-about-result" type="button" data-chat-open aria-haspopup="dialog" aria-controls="chat-panel" hidden>Tanya asisten AI</button>
+        {% with reminder_name=selected_child.data.get("nama_anak", "anak") %}{% include "components/reminder.html" %}{% endwith %}
+        {% set chart_name = selected_child.data.get("nama_anak", "anak") %}
+        {% include "components/growth_chart.html" %}
+      </section>
+      <div class="result-details">
+        <section class="wire-panel">
+          <h2>Rekomendasi Gizi Harian</h2>
+          {% for item in selected_recommendations %}
+            {% set recommendation_text = item.data.get("nama_rekomendasi", "–") %}
+            {% if is_degraded_recommendation(recommendation_text) %}
+              {% set target_log_id = recommendation_log_ids.get(item.id) %}
+              {% if target_log_id %}
+                {% set recommendation_generation_url = url_for('children.generate_recommendation', child_id=selected_child.id, log_id=target_log_id) %}
+                {% set recommendation_category = item.data.get("kategori", "Rekomendasi") %}
+                {% set recommendation_auto_generate = target_log_id == latest_log.id %}
+                {% include "components/async_recommendation.html" %}
+              {% else %}
+                <article class="recommendation"><strong>{{ item.data.get("kategori", "Rekomendasi") }}</strong><p>Rekomendasi AI belum tersedia untuk pengukuran ini.</p></article>
+              {% endif %}
+            {% else %}
+              {% set recommendation_category = item.data.get("kategori", "Rekomendasi") %}
+              {% include "components/recommendation_card.html" %}
+            {% endif %}
+          {% else %}
+            <p class="empty-state">Belum ada rekomendasi untuk pengukuran ini.</p>
+          {% endfor %}
+          {% if latest_recommendation_missing and latest_log %}
+            {% set recommendation_generation_url = url_for('children.generate_recommendation', child_id=selected_child.id, log_id=latest_log.id) %}
+            {% set recommendation_category = latest_log.data.get("status_stunting", "Rekomendasi") %}
+            {% set recommendation_auto_generate = true %}
+            {% include "components/async_recommendation.html" %}
+          {% endif %}
+        </section>
+        <section class="wire-panel">
+          <h2>Estimasi Pemulihan</h2>
+          {% if recovery_estimate.status == 'estimated' %}
+            <p class="duration">{{ recovery_estimate.estimated_months }} <small>bulan</small></p>
+            <p>Perkiraan waktu menuju batas normal (-2 SD), dihitung dari tren Z-score TB/U dua pengukuran valid terakhir.</p>
+          {% elif recovery_estimate.status == 'target_reached' %}
+            <p class="duration">Batas normal tercapai</p>
+            <p>{{ recovery_estimate.reason }}</p>
+          {% else %}
+            <p class="empty-state">{{ recovery_estimate.reason }}</p>
+          {% endif %}
+        </section>
+      </div>
+    {% else %}
+      <section class="wire-panel prediction-empty">
+        <img src="{{ url_for('static', filename='img/a4e44da571b5d44f.png') }}" alt="Ilustrasi pengukuran tinggi badan anak">
+        <h2>Isi data anak untuk melihat hasil prediksi</h2>
+        <p>Setelah pengukuran disimpan, hasil pertumbuhan dan rekomendasi gizi akan tampil di sini.</p>
+        <ol class="prediction-steps">
+          <li><strong>Data Dasar</strong><span>Lengkapi nama, tanggal lahir, dan jenis kelamin anak.</span></li>
+          <li><strong>Ukur Pertumbuhan</strong><span>Catat tinggi dan berat badan terbaru.</span></li>
+          <li><strong>Lihat Rekomendasi</strong><span>Lihat hasil pengukuran dan saran gizi.</span></li>
+        </ol>
+      </section>
+    {% endif %}
+  </div>
+</section>
+{% include "components/add_child_dialog.html" %}
+{% endblock %}
+{% block scripts %}<script defer src="{{ url_for('static', filename='js/recommendation.js') }}"></script>{% endblock %}

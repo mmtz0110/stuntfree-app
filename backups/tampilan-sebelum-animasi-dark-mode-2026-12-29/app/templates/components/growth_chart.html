@@ -1,0 +1,67 @@
+{% if growth_chart.height.points or growth_chart.weight.points %}
+{% set ref = growth_chart.reference %}
+{% if ref %}
+<section class="growth-reference">
+  <h3>Posisi anak · {{ 'PB/U' if ref.age <= 24 else 'TB/U' }}</h3>
+  <p>Usia {{ ref.age }} bulan · Hasil ukur {{ ref.height }} cm</p>
+  <strong>Batas bawah normal (−2 SD) · {{ ref.cutoff }} cm</strong>
+  <p>Median (0 SD) · {{ ref.median }} cm</p>
+  {% if ref.options|length > 1 %}
+  <p>Posisi ukur belum tersimpan. Baca estimasi sesuai posisi anak saat diukur.</p>
+  {% endif %}
+  {% for option in ref.options %}
+  <div class="score-panel">
+    <strong>{{ option.mode|capitalize }} · {{ '%+.2f'|format(option.score) if option.gap or option.direction == 'tepat' else '≈ −2' }} SD</strong>
+    <p>{% if option.direction == 'tepat' %}Tepat di batas −2 SD.{% else %}{{ '%.2f'|format(option.gap) if option.gap else 'Kurang dari 0,01' }} SD {{ option.direction }} batas −2 SD.{% endif %}</p>
+    <div class="score-track" aria-hidden="true">
+      <i style="left: {{ option.percent }}%"></i>
+    </div>
+    <div class="score-axis" aria-hidden="true"><span>−2</span><span>0</span><span>+3 SD</span></div>
+    {% if option.adjusted != ref.height %}<small>Setelah koreksi posisi ukur · {{ option.adjusted }} cm</small>{% endif %}
+    {% if option.outside %}<p>Estimasi di luar skala −3 hingga +3 SD. Penanda berada di ujung skala.</p>{% endif %}
+  </div>
+  {% endfor %}
+  <small>● Estimasi Z-score anak · Garis oranye menandai batas −2 SD. Garis tengah menandai median.</small>
+  <br>
+  <small>Acuan Permenkes sesuai usia dan jenis kelamin.</small>
+</section>
+{% endif %}
+<div class="growth-chart-wrap">
+  <div class="chart-plot">
+    <svg class="growth-chart" width="100%" height="218" role="img" aria-labelledby="growth-chart-title growth-chart-desc">
+      <title id="growth-chart-title">Grafik pertumbuhan {{ chart_name }}</title>
+      <desc id="growth-chart-desc">Garis tinggi badan dalam sentimeter dan berat badan dalam kilogram berdasarkan tanggal pengukuran.</desc>
+      {% for kind, unit, top, bottom in [('height', 'cm', 28, 94), ('weight', 'kg', 132, 198)] %}
+        {% set series = growth_chart[kind] %}
+        {% if series.points %}
+          {% for y, label in [(top, series.scale_top), (bottom, series.scale_bottom)] %}
+          <line class="chart-gridline" x1="0" y1="{{ y }}" x2="100%" y2="{{ y }}"></line>
+          <text class="chart-axis" x="-8" y="{{ y + 4 }}" text-anchor="end">{{ label }}</text>
+          {% endfor %}
+          {# Stretch only the line. Text and markers keep their size at every width. #}
+          <svg width="100%" height="218" viewBox="0 0 100 218" preserveAspectRatio="none" overflow="visible">
+            <polyline class="chart-line chart-{{ kind }}" vector-effect="non-scaling-stroke" points="{{ series.polyline }}"></polyline>
+          </svg>
+          {% for point in series.points %}
+          <circle class="chart-point chart-{{ kind }}" cx="{{ point.x }}%" cy="{{ point.y }}" r="4"><title>{{ point.date }}: {{ point.value }} {{ unit }}</title></circle>
+          {% endfor %}
+        {% endif %}
+      {% endfor %}
+    </svg>
+    <div class="chart-dates" aria-label="Tanggal pengukuran">
+      {% for label in growth_chart.labels %}
+        {% set x = 50 if loop.length == 1 else 100 * loop.index0 / (loop.length - 1) %}
+        {% if loop.first or loop.last or loop.index0 == loop.length // 2 or loop.length <= 7 %}
+        <span class="{{ 'edge' if loop.first or loop.last else 'middle' if loop.index0 == loop.length // 2 else 'extra' }}" style="left: {{ x|round(3) }}%">{{ label }}</span>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+</div>
+<ul class="chart-legend" aria-label="Seri grafik">
+  {% if growth_chart.height.points %}<li><span class="legend-mark legend-height"></span>Tinggi badan (cm)</li>{% endif %}
+  {% if growth_chart.weight.points %}<li><span class="legend-mark legend-weight"></span>Berat badan (kg)</li>{% endif %}
+</ul>
+{% else %}
+<div class="empty-state">Belum ada riwayat pengukuran untuk anak ini.</div>
+{% endif %}

@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/chat.css') }}"><link rel="stylesheet" href="{{ url_for('static', filename='css/reminder.css') }}">{% endblock %}
+{% block title %}Prediksi · Demo StunFree{% endblock %}
+{% block content %}
+{% if expired %}
+  <p class="flash flash-danger" role="alert">Sesi formulir berakhir. Periksa kembali data di bawah, lalu tekan Prediksi Sekarang untuk mengirim ulang.</p>
+{% endif %}
+<section class="simulation {{ 'has-result' if result else 'first-step' }}">
+  <aside class="wire-panel measurements">
+    <div class="sim-heading">
+      <div><h1>Data Anak</h1><small>Simulasi · Data fiktif di sesi ini</small></div>
+      {% if result %}<a class="pill" href="{{ url_for('dashboard.index', baru=1) }}">Data baru</a>
+      {% else %}<img src="/static/img/8c7449bae84e8e89.svg" alt="">{% endif %}
+    </div>
+    {% if result %}<button type="button" class="edit-data" aria-controls="child-fields" aria-expanded="true">Tutup formulir</button>{% endif %}
+    <form id="child-fields" action="{{ url_for('simulate') }}" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>Nama Anak
+        <input name="name" value="{{ values.name }}" placeholder="Contoh: Arka Pratama" required maxlength="60" pattern=".*\S.*">
+      </label>
+      {% macro number(label, key, unit, example, low, high, step) %}
+        <label>{{ label }}
+          <span class="unit-input"><input type="number" name="{{ key }}" value="{{ values.get(key, '') }}" min="{{ low }}" max="{{ high }}" step="{{ step }}" placeholder="{{ example }}" required inputmode="{{ 'numeric' if step == 1 else 'decimal' }}"><span>{{ unit }}</span></span>
+        </label>
+      {% endmacro %}
+      {{ number('Usia Anak','age','bulan','0 – 60',0,60,1) }}
+      <fieldset><legend>Jenis Kelamin</legend>
+        <div class="pair">
+          {% for value, name, curve, icon in [(0,'Laki-laki','Putra','79a64755feaf5d11'),(1,'Perempuan','Putri','3a5d04cd378ffdd2')] %}
+            <label class="sex-choice">
+              <input type="radio" name="sex" value="{{ value }}" {% if values.get('sex', 0) == value %}checked{% endif %}>
+              <img src="/static/img/{{ icon }}.svg" alt=""><span>{{ name }}{% if not result %}<small>Kurva {{ curve }}</small>{% endif %}</span>
+            </label>
+          {% endfor %}
+        </div>
+      </fieldset>
+      <div class="pair">
+        {{ number('Tinggi Badan','height','cm','76.5',40,130,0.01) }}
+        {{ number('Berat Badan','weight','kg','9.2',2,30,0.01) }}
+      </div>
+      <button class="primary"><img src="/static/img/{{ '04f252143b48380e' if result else '81fd9f52405aa2e6' }}.svg" alt="">{{ 'Perbarui Prediksi' if result else 'Prediksi Sekarang' }}</button>
+    </form>
+    {% if not result %}<a class="example-link" href="{{ url_for('dashboard.index', child_id='contoh') }}">Lihat data contoh</a>{% endif %}
+  </aside>
+  {% if not result %}
+    <section class="wire-panel prediction-empty">
+      <img src="/static/img/a4e44da571b5d44f.png" alt="Anak sedang mengukur tinggi badan">
+      <h2>Isi data anak untuk melihat hasil prediksi</h2>
+      <p>Setelah formulir diisi, Anda bisa melihat status pertumbuhan, kurva tinggi badan, dan contoh menu harian.</p>
+      <ol class="prediction-steps">
+        <li><strong>Data Dasar</strong><span>Isi nama, usia dalam bulan, dan jenis kelamin anak.</span></li>
+        <li><strong>Ukur Antropometri</strong><span>Masukkan tinggi dan berat badan terbaru.</span></li>
+        <li><strong>Lihat Rekomendasi</strong><span>Lihat hasil dan contoh menu harian.</span></li>
+      </ol>
+    </section>
+  {% else %}
+    <div class="dashboard-results">
+      <section class="wire-panel screening-summary" id="hasil" tabindex="-1" aria-labelledby="summary-title">
+        <div class="result-heading">
+          <div><small>Hasil skrining · {{ values.age }} bulan</small><h2 id="summary-title">{{ values.name }}</h2></div>
+          {% set risk = 'pendek' in result.category|lower %}
+          <strong class="pill {{ 'pill-risk' if risk }}">
+            {% if risk %}<img src="/static/img/aeb7d03e0b6d99e2.svg" alt="">{% endif %}{{ result.category }}
+          </strong>
+        </div>
+        <dl class="screening-stats">
+          <div><dt>{{ 'Panjang' if values.age <= 24 else 'Tinggi' }} badan</dt><dd>{{ values.height }} <span>cm</span></dd></div>
+          <div><dt>Berat badan</dt><dd>{{ values.weight }} <span>kg</span></dd></div>
+          <div><dt>Est. Z-score</dt><dd>{{ '%+.2f'|format(result.z_score_estimate) }} <span>SD</span></dd></div>
+        </dl>
+        {% with summary_token=screening %}{% include "components/ai_summary.html" %}{% endwith %}
+        <button class="ask-about-result" type="button" data-chat-open aria-haspopup="dialog" aria-controls="chat-panel" hidden>Tanya asisten AI tentang hasil ini</button>
+        {% with reminder_name=values.name %}{% include "components/reminder.html" %}{% endwith %}
+      </section>
+      <section class="wire-panel result-panel" aria-label="Grafik pertumbuhan">
+        <div class="visuals">
+          <article class="score">
+            <h3>Estimasi Z-score ({{ 'PB/U' if values.age <= 24 else 'TB/U' }})</h3>
+            <div class="gauge" data-score="{{ result.z_score_estimate }}">
+              <svg viewBox="0 0 200 110" aria-hidden="true">
+                <path d="M12 99 A88 88 0 0 1 188 99" pathLength="100"/>
+                <path class="reading" d="M12 99 A88 88 0 0 1 188 99" pathLength="100"/>
+                <circle r="7" cx="12" cy="99"/>
+              </svg>
+              <strong>{{ '%+.2f'|format(result.z_score_estimate) }} SD</strong>
+            </div>
+            <p>{{ 'Panjang' if values.age <= 24 else 'Tinggi' }} <b>{{ values.height }} cm</b> pada usia {{ values.age }} bulan.</p>
+            <small>{{ 'Telentang' if values.age <= 24 else 'Berdiri' }} · {{ 'Ekstrapolasi' if result.extrapolated else 'Simulasi' }}</small>
+          </article>
+          <article class="curve">
+            <h3>Kurva {{ 'Panjang' if values.age <= 24 else 'Tinggi' }} Badan / Usia</h3>
+            <svg role="img" viewBox="0 0 360 156" aria-label="Pengukuran {{ values.height }} cm pada {{ values.age }} bulan" data-series='{{ result.points|tojson }}' data-age="{{ values.age }}" data-height="{{ values.height }}"></svg>
+            <div class="curve-key"><span>Median</span><span>Batas −2 SD</span></div>
+            <small>Acuan Permenkes · Usia dalam bulan</small>
+          </article>
+        </div>
+      </section>
+      <div class="result-details">
+        <section class="wire-panel recovery">
+          <h2>Rencana pemantauan</h2><small>Contoh target · Simulasi</small>
+          <p><b>Bulan 1</b> dari 3 bulan</p>
+          <progress value="1" max="3" aria-label="Contoh progres pemulihan">1 dari 3 bulan</progress>
+          <ol>
+            <li>Adaptasi menu harian</li>
+            <li>Evaluasi di Posyandu</li>
+            <li>Tinjau pertumbuhan</li>
+          </ol>
+        </section>
+      </div>
+    </div>
+  {% endif %}
+</section>
+{% include 'components/preview_assistant.html' %}
+<script defer src="/static/js/preview.js"></script>
+{% endblock %}

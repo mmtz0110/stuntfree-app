@@ -17,7 +17,7 @@
         <span><img src="/static/img/9a516108bbd13b81.svg" alt="">Akses akun pribadi</span>
       </div>
     </div>
-    <div class="hero-preview">
+    <div class="hero-preview motion-reveal" style="--reveal-delay: 90ms">
       <small>Ringkasan tumbuh kembang · Data contoh</small>
       <h2>Hasil Prediksi</h2>
       <div class="hero-curve">
@@ -28,8 +28,11 @@
           <circle cx="226" cy="30" r="6" fill="white" stroke="#257910" stroke-width="3"/>
         </svg>
       </div>
-      <div class="example-stats"><span>Usia <b>18 bulan</b></span><span>Tinggi <b>82,4 cm</b></span></div>
-      <img class="hero-child" src="{{ url_for('static', filename='img/17c115f19a218ad6.png') }}" alt="Ilustrasi balita ceria">
+      <div class="example-stats">
+        <span>Usia <b>18 bulan</b></span>
+        <span>Tinggi <b>82,4 cm</b></span>
+        <img class="hero-child" src="{{ url_for('static', filename='img/17c115f19a218ad6.png') }}" alt="Ilustrasi balita ceria">
+      </div>
     </div>
   </div>
 </section>
@@ -42,7 +45,7 @@
         ('3ba24280a653adff.png', 'Prediksi Pertumbuhan', 'Lihat hasil pengukuran dan riwayat pertumbuhan anak.'),
         ('b719e74ac57adcd6.png', 'Rekomendasi Gizi Harian', 'Temukan ide menu berdasarkan hasil pengukuran anak.')
       ] %}
-      <article class="wire-panel feature-card">
+      <article class="wire-panel feature-card motion-reveal" style="--reveal-delay: {{ loop.index0 * 100 }}ms">
         <img src="{{ url_for('static', filename='img/' ~ image) }}" alt="" loading="lazy">
         <h3><img src="/static/img/{{ ['7aafc0ec158576a7','d52d83c5a74661bc','0319017815e265e6'][loop.index0] }}.svg" alt="">{{ title }}</h3><p>{{ description }}</p>
       </article>
@@ -58,17 +61,18 @@
       <details><summary>Apakah hasil prediksi menggantikan konsultasi dokter?</summary><p>Gunakan hasil sebagai informasi awal untuk dibahas dengan tenaga kesehatan saat berkonsultasi.</p></details>
       <details><summary>Di mana saya bisa melihat pengukuran sebelumnya?</summary><p>Buka Data anak, pilih anak, lalu lihat riwayat pengukurannya.</p></details>
     </div>
-    <img class="faq-image" src="{{ url_for('static', filename='img/ced1211f6749ba94.png') }}" alt="Ilustrasi ibu membaca panduan kesehatan anak" loading="lazy">
+    <img class="faq-image motion-reveal" style="--reveal-delay: 100ms" src="{{ url_for('static', filename='img/ced1211f6749ba94.png') }}" alt="Ilustrasi ibu membaca panduan kesehatan anak" loading="lazy">
   </div>
 </section>
 <section class="landing-section landing-tint">
   <div class="container">
     <h2>Testimoni</h2><p>Contoh tampilan cerita orang tua.</p>
     <div class="testimonial-grid">
-      <article class="wire-panel testimonial"><img src="{{ url_for('static', filename='img/97d6a3c1f46bbea1.png') }}" alt="" loading="lazy"><div><strong>Ratna Kusuma · Contoh</strong><p>Riwayat pengukuran membantu saya mengikuti pertumbuhan anak dari waktu ke waktu.</p></div></article>
-      <article class="wire-panel testimonial"><img src="{{ url_for('static', filename='img/d406b953d0817e5e.png') }}" alt="" loading="lazy"><div><strong>Hendra Wijaya · Contoh</strong><p>Saya bisa melihat data tinggi badan dan berat badan anak dalam satu tempat.</p></div></article>
+      <article class="wire-panel testimonial motion-reveal" style="--reveal-delay: 0ms"><img src="{{ url_for('static', filename='img/97d6a3c1f46bbea1.png') }}" alt="" loading="lazy"><div><strong>Ratna Kusuma · Contoh</strong><p>Riwayat pengukuran membantu saya mengikuti pertumbuhan anak dari waktu ke waktu.</p></div></article>
+      <article class="wire-panel testimonial motion-reveal" style="--reveal-delay: 100ms"><img src="{{ url_for('static', filename='img/d406b953d0817e5e.png') }}" alt="" loading="lazy"><div><strong>Hendra Wijaya · Contoh</strong><p>Saya bisa melihat data tinggi badan dan berat badan anak dalam satu tempat.</p></div></article>
     </div>
   </div>
 </section>
 <footer class="site-footer"><div class="container">{% include "components/brand.html" %}<a href="#tentang">Tentang StunFree</a><a href="#cara-kerja">Cara Kerja</a></div></footer>
 {% endblock %}
+{% block scripts %}<script defer src="{{ url_for('static', filename='js/faq.js') }}"></script><script defer src="{{ url_for('static', filename='js/motion.js') }}"></script>{% endblock %}

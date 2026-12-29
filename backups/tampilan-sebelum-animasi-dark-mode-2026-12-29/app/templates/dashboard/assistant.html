@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Bot Assistant | StunFree{% endblock %}
+{% block page_title %}Bot Assistant{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/chat.css') }}">{% endblock %}
+{% block content %}
+<section class="assistant-page-intro" aria-labelledby="assistant-page-heading">
+  <div>
+    <span class="pill">Asisten StunFree</span>
+    <h2 id="assistant-page-heading">Tanya seputar pertumbuhan dan gizi anak</h2>
+    <p>Ajukan pertanyaan umum tentang pengukuran, grafik pertumbuhan, atau ide menu. Hindari mengirim nama dan data pribadi anak.</p>
+  </div>
+  <img class="assistant-page-logo" src="{{ url_for('static', filename='img/stuntfree-logo-latest.png') }}" alt="Logo StunFree">
+</section>
+{% include "components/chat.html" %}
+{% endblock %}

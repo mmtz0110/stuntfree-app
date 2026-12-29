@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Data Anak - Stuntfree{% endblock %}
+{% block page_title %}Data Anak{% endblock %}
+{% block content %}
+<section class="wire-grid">
+  <div class="span-12 wire-panel">
+    <div class="form-actions" style="justify-content:space-between;margin-top:0">
+      <h2 style="margin:0">Daftar anak terdaftar</h2>
+      <button class="primary" type="button" data-dialog-open="child-create-dialog">Daftarkan anak baru</button>
+    </div>
+  </div>
+
+  {% for child in children %}
+  <div class="span-12 wire-panel">
+    <div class="child-row">
+      <div>
+        <h3>{{ child.data.get("nama_anak", "Tanpa nama") }}</h3>
+          <p>Tanggal lahir: {{ format_measurement_date(child.data.get("tanggal_lahir")) }}</p>
+      </div>
+      <a class="button" href="{{ url_for('children.growth_form', child_id=child.id) }}">Buka pengukuran</a>
+    </div>
+
+    <h3>Riwayat pengukuran</h3>
+    {% set growth_logs = growth_logs_by_child.get(child.id, []) %}
+    {% if growth_logs %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Tanggal ukur</th><th>Usia (bulan)</th><th>Berat (kg)</th><th>Tinggi (cm)</th><th>Status</th></tr></thead>
+        <tbody>
+        {% for log in growth_logs %}
+          <tr>
+            <td data-label="Tanggal ukur">{{ format_measurement_date(log.data.get("tanggal_ukur")) }}</td>
+            <td data-label="Usia (bulan)">{{ log.data.get("usia_bulan", "-") }}</td>
+            <td data-label="Berat (kg)">{{ format_measurement_value(log.data.get("berat_badan")) }}</td>
+            <td data-label="Tinggi (cm)">{{ format_measurement_value(log.data.get("tinggi_badan")) }}</td>
+            <td data-label="Status">{{ log.data.get("status_stunting", "-") }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">Belum ada riwayat pengukuran.</div>
+    {% endif %}
+  </div>
+  {% else %}
+  <div class="span-12 wire-panel">
+    <div class="empty-state">Belum ada data anak. Daftarkan anak terlebih dahulu.</div>
+  </div>
+  {% endfor %}
+</section>
+{% include "components/add_child_dialog.html" %}
+{% endblock %}

@@ -1,0 +1,106 @@
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #e5f0df;
+  --muted: #b6c4b1;
+  --line: #526450;
+  --line-light: #3b4a3b;
+  --surface: #19231b;
+  --subtle: #253329;
+  --placeholder: #304035;
+  --green: #62b84b;
+  --deep-green: #245e1b;
+  --shadow: 0 16px 38px rgb(0 0 0 / 28%);
+}
+
+:root[data-theme="dark"] body {
+  background: radial-gradient(ellipse at 20% 0%, #26362a 0%, #171f19 58%, #121914 100%) fixed;
+  color: var(--ink);
+}
+
+:root[data-theme="dark"] h1,
+:root[data-theme="dark"] h2,
+:root[data-theme="dark"] h3,
+:root[data-theme="dark"] label,
+:root[data-theme="dark"] a,
+:root[data-theme="dark"] .brand,
+:root[data-theme="dark"] .profile-name { color: var(--ink); }
+:root[data-theme="dark"] p,
+:root[data-theme="dark"] small,
+:root[data-theme="dark"] .metric-label,
+:root[data-theme="dark"] .child-measurements dt { color: var(--muted); }
+:root[data-theme="dark"] .site-header,
+:root[data-theme="dark"] .wire-panel,
+:root[data-theme="dark"] .auth-card,
+:root[data-theme="dark"] .app-dialog,
+:root[data-theme="dark"] .dialog-panel,
+:root[data-theme="dark"] .hero-preview,
+:root[data-theme="dark"] .faq-layout details,
+:root[data-theme="dark"] .assistant {
+  background-color: var(--surface);
+  color: var(--ink);
+}
+:root[data-theme="dark"] .site-header { border-color: var(--line); }
+:root[data-theme="dark"] input,
+:root[data-theme="dark"] select,
+:root[data-theme="dark"] textarea,
+:root[data-theme="dark"] .assistant input {
+  background-color: #202c23;
+  border-color: var(--line);
+  color: var(--ink);
+}
+:root[data-theme="dark"] .metric,
+:root[data-theme="dark"] .recommendation,
+:root[data-theme="dark"] .empty-state,
+:root[data-theme="dark"] .child-measurements div,
+:root[data-theme="dark"] .hero-curve,
+:root[data-theme="dark"] .score-panel,
+:root[data-theme="dark"] .growth-reference,
+:root[data-theme="dark"] .visuals article,
+:root[data-theme="dark"] .meals label,
+:root[data-theme="dark"] .screening-stats,
+:root[data-theme="dark"] .quick-questions button {
+  background-color: var(--subtle);
+  color: var(--ink);
+}
+:root[data-theme="dark"] .hero,
+:root[data-theme="dark"] .landing-tint {
+  background-image: linear-gradient(150deg, #18241a, #1d2c20 52%, #243427);
+}
+:root[data-theme="dark"] .feature-card > img { background: #26372a; }
+:root[data-theme="dark"] .feature-card h3 img,
+:root[data-theme="dark"] .faq-image { background-color: var(--subtle); border-color: var(--subtle); }
+:root[data-theme="dark"] .chart-gridline { stroke: #405140; }
+:root[data-theme="dark"] .chart-axis { fill: var(--muted); }
+:root[data-theme="dark"] .assistant [role="log"] { background: #1c2a1f; }
+:root[data-theme="dark"] .assistant p:not(.visitor) { background: #26372a; color: var(--ink); }
+:root[data-theme="dark"] .assistant .visitor { background: var(--deep-green); color: white; }
+:root[data-theme="dark"] .ai-advice .consult { background: #263847; color: #d3e6f3; }
+:root[data-theme="dark"] .chat-heading { background: linear-gradient(100deg, #1b4316, #276d1f); }
+:root[data-theme="dark"] .flash-danger { color: #ffd8d2; background: #45251f; border-color: #805046; }
+:root[data-theme="dark"] .pill { background: #334b32; color: #e7f3e2; }
+:root[data-theme="dark"] .pill-risk { background: #614624; color: #ffe0aa; }
+:root[data-theme="dark"] .preview-note { color: #f2f6ef; }
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 7px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: .82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color .2s ease, color .2s ease, border-color .2s ease, transform .2s ease;
+}
+.theme-toggle:hover { transform: translateY(-2px); border-color: var(--green); }
+.theme-toggle-icon { font-size: 1.05rem; line-height: 1; }
+.auth-theme-control { position: fixed; z-index: 10; top: 16px; right: 18px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-toggle { transition: none; }
+}

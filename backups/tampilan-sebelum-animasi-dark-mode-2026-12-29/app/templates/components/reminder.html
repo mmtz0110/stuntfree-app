@@ -1,0 +1,43 @@
+<div class="wa-actions" data-reminder-storage-key="stuntfree-reminder-{{ current_user.id }}">
+  <div>
+    <strong>Pengingat WhatsApp</strong>
+    <span class="pill">Gratis · konfirmasi manual</span>
+    <small id="wa-status" role="status"></small>
+  </div>
+  <button type="button" data-dialog-open="reminder" aria-haspopup="dialog">Atur pengingat</button>
+  <button type="button" id="wa-send" class="primary" hidden>Kirim lewat WhatsApp</button>
+  <button type="button" id="wa-remove" hidden>Hapus pengingat</button>
+</div>
+<dialog id="reminder" class="app-dialog" aria-labelledby="reminder-title" aria-describedby="wa-info">
+  <form method="dialog" class="dialog-panel" autocomplete="off">
+    <header>
+      <div class="wa-heading">
+        <span class="pill">Gratis</span>
+        <button type="button" data-dialog-close aria-label="Tutup pengingat" autofocus>Tutup</button>
+      </div>
+      <h2 id="reminder-title">Pengingat WhatsApp</h2>
+      <p id="wa-info">Pesan gratis akan disiapkan di WhatsApp dan perlu kamu konfirmasi dengan menekan Kirim. Mode gratis ini tidak mengirim otomatis sesuai jadwal. “Stuntfree - Reminder” tampil sebagai awalan pesan; nama akun WhatsApp pengirim mengikuti akun yang kamu gunakan.</p>
+    </header>
+    <div>
+      <label for="wa-phone">Nomor WhatsApp</label>
+      <input id="wa-phone" type="tel" inputmode="tel" placeholder="Contoh 0812 3456 7890" maxlength="22" required aria-describedby="wa-hint wa-error">
+      <small id="wa-hint">Nomor Indonesia dengan awalan 08 atau +628.</small>
+      <small id="wa-error" role="alert" hidden>Periksa nomor. Gunakan 10–13 digit untuk format 08.</small>
+    </div>
+    <label>Jenis pengingat
+      <select id="wa-kind">
+        <option value="food">Menu harian</option>
+        <option value="growth">Pengukuran ulang</option>
+      </select>
+    </label>
+    <div class="wa-preview">
+      <strong>Pratinjau pesan</strong>
+      <p id="reminder-text" data-child="{{ reminder_name }}"></p>
+    </div>
+    <footer>
+      <button type="button" data-dialog-close>Batal</button>
+      <button class="primary" id="confirm-reminder" type="submit">Simpan pengingat</button>
+    </footer>
+  </form>
+</dialog>
+<script defer src="{{ url_for('static', filename='js/reminder.js') }}"></script>

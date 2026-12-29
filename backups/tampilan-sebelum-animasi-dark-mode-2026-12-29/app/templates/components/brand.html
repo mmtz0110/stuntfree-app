@@ -1,0 +1,4 @@
+<a class="brand" href="{{ url_for('dashboard.landing') if current_user.is_authenticated else url_for('dashboard.home') }}">
+  <span class="brand-mark"><img src="{{ url_for('static', filename='img/stuntfree-logo-latest.png') }}" alt="" width="44" height="44"></span>
+  <span>StunFree <small>AI Assistant</small></span>
+</a>

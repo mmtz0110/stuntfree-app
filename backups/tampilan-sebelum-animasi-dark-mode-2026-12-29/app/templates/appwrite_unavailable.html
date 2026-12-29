@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Data belum tersedia · StunFree{% endblock %}
+{% block page_title %}Data belum tersedia{% endblock %}
+{% block content %}
+<section class="wire-panel" role="alert">
+  <h2>Koneksi Appwrite belum siap</h2>
+  <p>Konfigurasi server belum lengkap. Hubungi pengelola aplikasi untuk mengaktifkan akses data anak.</p>
+  {% if detail %}
+    <p>{{ detail }}. Lengkapi konfigurasi pengembangan di <code>.env</code>, lalu jalankan ulang Flask.</p>
+    {% if request.host == '127.0.0.1:5000' and request.remote_addr == '127.0.0.1' %}
+      <p>Untuk menguji tampilan tanpa kunci Appwrite, gunakan server demo lokal di port 5050. Data contoh disimpan sementara.</p>
+      <a class="button primary" href="http://127.0.0.1:5050/{{ 'children/' if request.blueprint == 'children' else 'dashboard' }}" referrerpolicy="no-referrer">Buka demo lokal</a>
+    {% endif %}
+  {% endif %}
+  <a class="button" href="{{ url_for('dashboard.landing') }}">Kembali ke beranda</a>
+</section>
+{% endblock %}

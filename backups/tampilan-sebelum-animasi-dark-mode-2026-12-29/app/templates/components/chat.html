@@ -1,0 +1,33 @@
+{% set sample_chat = config.LOCAL_PREVIEW and not config.GEMINI_API_KEY %}
+<dialog id="chat-panel" class="assistant" aria-labelledby="chat-title">
+  <div class="chat-body">
+    <header class="chat-heading">
+      <img src="/static/img/ed7e6103caa69051.png" width="40" height="40" alt="">
+      <div><strong id="chat-title">Stuntfree Bot Assistant</strong><small>{{ 'Simulasi · Balasan contoh' if sample_chat else ('Asisten gizi AI' if config.GEMINI_API_KEY else 'AI belum aktif') }}</small></div>
+      <button type="button" data-dialog-close aria-label="Tutup percakapan" autofocus>Tutup</button>
+    </header>
+    <div role="log" aria-label="Percakapan" aria-live="polite">
+      {% if screening %}
+        <p>Hasil skrining {{ values.name }} ({{ values.age }} bulan) sudah tersedia. Kategori pertumbuhan <strong>{{ result.category }}</strong>.</p>
+      {% endif %}
+      {% if sample_chat %}
+        <p>Mode contoh. Coba tanyakan menu atau pengingat Posyandu.</p>
+      {% elif config.GEMINI_API_KEY %}
+        <p>Pesan dan riwayat chat terakhir{% if screening %}, beserta usia dan kategori simulasi,{% endif %} dikirim ke Google saat kamu bertanya. Hindari nama dan data pribadi anak.</p>
+      {% else %}
+        <p>Asisten belum tersedia. Pengelola aplikasi perlu mengaktifkan layanan AI.</p>
+      {% endif %}
+    </div>
+    {% if sample_chat or config.GEMINI_API_KEY %}
+    <div class="quick-questions">
+      <button type="button">{{ 'Contoh menu harian?' if screening else 'Menu tinggi protein?' }}</button>
+      <button type="button">{{ 'Apa yang bisa saya lakukan hari ini?' if screening else 'Apa itu Z-score?' }}</button>
+    </div>
+    <form action="{{ url_for('dashboard.chat') }}" method="post" data-mode="{{ 'sample' if sample_chat else 'ai' }}" data-csrf="{{ csrf_token() }}" data-screening="{{ screening|default('', true) }}">
+      <input aria-label="Pesan untuk asisten" placeholder="Tulis pertanyaan untuk AI…" required maxlength="400" autocomplete="off">
+      <button class="primary" aria-label="Kirim pesan"><img src="/static/img/5d0ee7d17b7ad70c.svg" alt=""></button>
+    </form>
+    {% endif %}
+  </div>
+</dialog>
+<script defer src="{{ url_for('static', filename='js/chat.js') }}"></script>

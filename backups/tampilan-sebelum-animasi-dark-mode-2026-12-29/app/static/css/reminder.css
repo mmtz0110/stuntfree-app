@@ -1,0 +1,36 @@
+.wa-actions { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:18px 0 8px; padding-top:18px; border-top:1px solid var(--line-light); }
+.wa-actions div { flex:1 1 215px; }
+.wa-actions small { display:block; margin-top:4px; color:var(--muted); }
+.wa-actions button { font-size:.9rem; background:var(--subtle); }
+#wa-remove { background:white; color:#963628; }
+#reminder { width:min(480px,94vw); max-height:92dvh; }
+#reminder form { display:grid; gap:16px; max-height:91dvh; padding:24px; text-align:left; }
+#reminder h2 { font-size:1.35rem; margin:8px 0; }
+#reminder p { margin:0; font-size:.92rem; line-height:1.5; }
+#reminder label,#reminder legend { display:block; font-weight:600; font-size:.9rem; padding:0; }
+#reminder small { display:block; font-size:.82rem; color:var(--muted); margin-top:5px; }
+#reminder :is(input:not([type=radio]),select) { display:block; box-sizing:border-box; width:100%; min-width:0; min-height:44px; font:inherit; font-size:16px; font-weight:400; color:var(--ink); padding:9px 12px; border:1px solid var(--line); border-radius:10px; background:white; margin:6px 0 0; }
+#reminder fieldset { border:0; padding:0; margin:0; min-width:0; }
+#reminder #wa-error { color:#a02f27; }
+#reminder #wa-phone[aria-invalid] { border-color:#a02f27; }
+.wa-options,.wa-time,#reminder footer { display:flex; gap:8px; }
+.wa-options { margin-top:6px; }
+.wa-options label,.wa-time label { position:relative; flex:1; min-width:0; }
+.wa-options input { position:absolute; opacity:0; }
+.wa-options span { display:block; cursor:pointer; text-align:center; font-size:.85rem; padding:11px 0; border:1px solid var(--line); border-radius:10px; }
+.wa-options input:checked + span { color:var(--green); border-color:var(--green); background:var(--subtle); box-shadow:inset 0 0 0 1px var(--green); }
+.wa-options input:focus-visible + span { outline:2px solid var(--green); outline-offset:2px; }
+.wa-preview { background:var(--subtle); padding:14px; border-radius:14px; overflow-wrap:anywhere; }
+#reminder .wa-preview p { margin-top:10px; padding:10px 12px; background:white; border-radius:4px 12px 12px; }
+#reminder footer { justify-content:flex-end; }
+#reminder .wa-heading { display:flex; align-items:center; justify-content:space-between; }
+#reminder .wa-heading button { font-size:.875rem; }
+@media(max-width:360px) {
+  .wa-time { flex-direction:column; }
+  #reminder footer { flex-wrap:wrap; }
+}
+@media(max-width:520px) {
+  #reminder form { padding:16px; gap:14px; }
+  #reminder footer button,.wa-actions button { flex:auto; font-size:.87rem; padding-inline:10px; }
+  .wa-options span { font-size:.8rem; }
+}

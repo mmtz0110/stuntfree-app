@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="id">
+<html lang="id" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,6 +8,8 @@
   {% if current_user.is_authenticated %}<link rel="stylesheet" href="{{ url_for('static', filename='css/chat.css') }}">{% endif %}
   {% if config.LOCAL_PREVIEW %}<link rel="stylesheet" href="{{ url_for('static', filename='css/preview.css') }}">{% endif %}
   {% block styles %}{% endblock %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+  <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
 </head>
 <body{% if current_user.is_authenticated %} data-private-page{% endif %}>
 {% set is_auth_page = request.endpoint in ('auth.login', 'auth.register') %}
@@ -27,6 +29,7 @@
         {% endif %}
       </nav>
       <div class="header-actions">
+        {% include "components/theme_toggle.html" %}
         {% if current_user.is_authenticated %}
           {% if config.LOCAL_PREVIEW and request.endpoint == 'dashboard.index' %}<img class="portrait" src="/static/img/4ffa3740ca3d90b3.png" alt="">{% endif %}
           <span class="profile-name">{{ current_user.name }}{% if config.LOCAL_PREVIEW %}<small>Orang Tua · Demo</small>{% endif %}</span>
@@ -44,6 +47,8 @@
       </div>
     </div>
   </header>
+{% else %}
+  <div class="auth-theme-control">{% include "components/theme_toggle.html" %}</div>
 {% endif %}
 <main{% if is_workspace %} class="container app-main"{% endif %}>
   {% if is_workspace %}
