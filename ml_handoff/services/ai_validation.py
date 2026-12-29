@@ -293,6 +293,8 @@ def validate_recommendation(raw: Any, context: dict[str, Any]) -> dict:
     data = parse_json_object(raw)
     ringkasan = _require_str(data, "ringkasan")
     saran = _require_list(data, "saran", min_items=3, max_items=3)
+    if any(len(item) > 55 for item in saran):
+        raise AiValidationError("Setiap saran rekomendasi harus maksimal 55 karakter.")
     kapan = _require_str(data, "kapan_ke_tenaga_kesehatan")
     batasan = _require_str(data, "batasan")
 

@@ -158,6 +158,7 @@ def index():
         latest_recommendation_missing=bool(latest_log and not latest_has_recommendation),
         is_degraded_recommendation=is_degraded_recommendation,
         recommendation_points=recommendation_points,
+        format_measurement_date=format_measurement_date,
         growth_chart=build_growth_chart(selected_logs, selected_child.data.get("jenis_kelamin") if selected_child else None),
         recovery_estimate=build_recovery_estimate(
             selected_logs, selected_child.data.get("jenis_kelamin") if selected_child else None

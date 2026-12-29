@@ -155,7 +155,7 @@ def add_growth_log(child_id):
         position_saved = log.data.get("posisi_pengukuran") == posisi
         flash(
             (
-                f"Pengukuran tersimpan. Gemma sedang menyiapkan rekomendasi untuk status {status}."
+                f"Pengukuran tersimpan. AI sedang menyiapkan rekomendasi untuk status {status}."
                 if position_saved else
                 f"Pengukuran tersimpan, tetapi posisi ukur belum tersimpan karena kolom Appwrite belum tersedia. Status: {status}."
             ),
@@ -231,7 +231,7 @@ def edit_growth_log(child_id, log_id):
         if matching_recommendation:
             RecommendationModel.delete(matching_recommendation.id)
         if position_saved:
-            flash("Pengukuran diperbarui. Gemma sedang menyiapkan rekomendasi baru.", "success")
+            flash("Pengukuran diperbarui. AI sedang menyiapkan rekomendasi baru.", "success")
         else:
             flash("Pengukuran diperbarui, tetapi posisi ukur belum tersimpan karena kolom Appwrite belum tersedia.", "warning")
         return redirect(url_for(

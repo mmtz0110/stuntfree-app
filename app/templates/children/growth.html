@@ -25,10 +25,11 @@
       {% endif %}
 
       <section class="wire-panel growth-recommendations">
-        <h2>Rekomendasi adaptif Gemma</h2>
+        <h2>Rekomendasi AI</h2>
         {% if pending_log %}
           {% set recommendation_generation_url = url_for('children.generate_recommendation', child_id=child.id, log_id=pending_log.id) %}
           {% set recommendation_category = pending_log.data.get("status_stunting", "Rekomendasi") %}
+          {% set recommendation_date = pending_log.data.get("tanggal_ukur") %}
           {% set recommendation_auto_generate = true %}
           {% include "components/async_recommendation.html" %}
         {% endif %}
@@ -41,18 +42,20 @@
               {% if target_log_id %}
                 {% set recommendation_generation_url = url_for('children.generate_recommendation', child_id=child.id, log_id=target_log_id) %}
                 {% set recommendation_category = recommendation.data.get("kategori", "Rekomendasi") %}
+                {% set recommendation_date = recommendation.data.get("tanggal") %}
                 {% set recommendation_auto_generate = target_log_id == latest_log_id %}
                 {% include "components/async_recommendation.html" %}
               {% else %}
-                <article class="recommendation"><strong>{{ recommendation.data.get("kategori", "-") }}</strong><p>Pengukuran sumber tidak ditemukan; tambahkan pengukuran baru untuk membuat saran.</p></article>
+                <article class="recommendation"><strong>{{ recommendation.data.get("kategori", "-") }}</strong><small class="recommendation-date">{{ format_measurement_date(recommendation.data.get("tanggal")) }}</small><p>Pengukuran sumber tidak ditemukan; tambahkan pengukuran baru untuk membuat saran.</p></article>
               {% endif %}
             {% else %}
               {% set recommendation_category = recommendation.data.get("kategori", "-") %}
+              {% set recommendation_date = recommendation.data.get("tanggal") %}
               {% include "components/recommendation_card.html" %}
             {% endif %}
           {% endfor %}
         {% elif not pending_log %}
-          <div class="empty-state">Gemma akan menghasilkan saran gizi otomatis setelah pengukuran disimpan.</div>
+          <div class="empty-state">Rekomendasi AI akan dibuat otomatis setelah pengukuran disimpan.</div>
         {% endif %}
       </section>
 

@@ -1,18 +1,5 @@
-{% set recommendation_items = recommendation_points(recommendation_text) %}
 <article class="recommendation">
-  <div class="recommendation-heading">
-    <img class="recommendation-icon" src="{{ url_for('static', filename='img/stuntfree-health-mark.svg') }}" alt="">
-    <strong>{{ recommendation_category or "Rekomendasi" }}</strong>
-  </div>
-  {% if recommendation_items %}
-    <p class="recommendation-preview">1. {{ recommendation_items[0] }}</p>
-    {% if recommendation_items|length > 1 %}
-    <details class="recommendation-details">
-      <summary>Lihat lebih lengkap</summary>
-      <ol start="2">
-        {% for point in recommendation_items[1:] %}<li>{{ point }}</li>{% endfor %}
-      </ol>
-    </details>
-    {% endif %}
-  {% endif %}
+  <strong>{{ recommendation_category or "Rekomendasi" }}</strong>
+  {% if recommendation_date %}<small class="recommendation-date">{{ format_measurement_date(recommendation_date) }}</small>{% endif %}
+  <p>{{ recommendation_text }}</p>
 </article>

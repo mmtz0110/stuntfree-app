@@ -67,13 +67,15 @@
               {% if target_log_id %}
                 {% set recommendation_generation_url = url_for('children.generate_recommendation', child_id=selected_child.id, log_id=target_log_id) %}
                 {% set recommendation_category = item.data.get("kategori", "Rekomendasi") %}
+                {% set recommendation_date = item.data.get("tanggal") %}
                 {% set recommendation_auto_generate = target_log_id == latest_log.id %}
                 {% include "components/async_recommendation.html" %}
               {% else %}
-                <article class="recommendation"><strong>{{ item.data.get("kategori", "Rekomendasi") }}</strong><p>Rekomendasi AI belum tersedia untuk pengukuran ini.</p></article>
+                <article class="recommendation"><strong>{{ item.data.get("kategori", "Rekomendasi") }}</strong><small class="recommendation-date">{{ format_measurement_date(item.data.get("tanggal")) }}</small><p>Rekomendasi AI belum tersedia untuk pengukuran ini.</p></article>
               {% endif %}
             {% else %}
               {% set recommendation_category = item.data.get("kategori", "Rekomendasi") %}
+              {% set recommendation_date = item.data.get("tanggal") %}
               {% include "components/recommendation_card.html" %}
             {% endif %}
           {% else %}
@@ -82,6 +84,7 @@
           {% if latest_recommendation_missing and latest_log %}
             {% set recommendation_generation_url = url_for('children.generate_recommendation', child_id=selected_child.id, log_id=latest_log.id) %}
             {% set recommendation_category = latest_log.data.get("status_stunting", "Rekomendasi") %}
+            {% set recommendation_date = latest_log.data.get("tanggal_ukur") %}
             {% set recommendation_auto_generate = true %}
             {% include "components/async_recommendation.html" %}
           {% endif %}

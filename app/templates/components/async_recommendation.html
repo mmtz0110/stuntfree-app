@@ -4,13 +4,11 @@
          data-csrf="{{ csrf_token() }}"
          data-auto="{{ 'true' if recommendation_auto_generate else 'false' }}"
          aria-busy="{{ 'true' if recommendation_auto_generate else 'false' }}">
-  <div class="recommendation-heading">
-    <img class="recommendation-icon" src="{{ url_for('static', filename='img/stuntfree-health-mark.svg') }}" alt="">
-    <strong>{{ recommendation_category or "Rekomendasi Gemma" }}</strong>
-  </div>
+  <strong>{{ recommendation_category or "Rekomendasi AI" }}</strong>
+  {% if recommendation_date %}<small class="recommendation-date">{{ format_measurement_date(recommendation_date) }}</small>{% endif %}
   <p data-recommendation-status role="status" aria-live="polite">
     {% if recommendation_auto_generate %}
-      Gemma sedang membaca hasil pengukuran dan menyiapkan saran…
+      AI sedang membaca hasil pengukuran dan menyiapkan saran…
     {% else %}
       Saran untuk pengukuran ini belum tersedia. Buka hasil pengukuran terbaru untuk mencoba lagi.
     {% endif %}

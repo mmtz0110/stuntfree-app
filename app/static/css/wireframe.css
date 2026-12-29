@@ -212,6 +212,7 @@ button.primary, .button.primary {
 .recommendation [data-recommendation-icon] { display: none !important; }
 
 .recommendation strong { display: block; margin-bottom: 6px; }
+.recommendation-date { display: block; margin: -2px 0 8px; color: var(--muted); font-size: .8rem; }
 .recommendation p { margin: 0; }
 .recommendation-pending[aria-busy="true"]::before {
   content: "";
