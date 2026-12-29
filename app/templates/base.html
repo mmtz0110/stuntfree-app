@@ -29,18 +29,24 @@
         {% endif %}
       </nav>
       <div class="header-actions">
-        {% include "components/theme_toggle.html" %}
         {% if current_user.is_authenticated %}
-          {% if config.LOCAL_PREVIEW and request.endpoint == 'dashboard.index' %}<img class="portrait" src="/static/img/4ffa3740ca3d90b3.png" alt="">{% endif %}
-          <span class="profile-name">{{ current_user.name }}{% if config.LOCAL_PREVIEW %}<small>Orang Tua · Demo</small>{% endif %}</span>
-          <button type="button" class="chat-launcher" data-chat-open aria-haspopup="dialog" aria-controls="chat-panel" aria-label="Buka Stuntfree Bot Assistant" hidden>
-            <img src="{{ url_for('static', filename='img/ed7e6103caa69051.png') }}" alt="" width="28" height="28">Stuntfree Bot Assistant
+          <button type="button" class="chat-launcher" data-chat-open aria-haspopup="dialog" aria-controls="chat-panel" aria-label="Buka Asisten AI" hidden>
+            <img src="{{ url_for('static', filename='img/ed7e6103caa69051.png') }}" alt="" width="24" height="24">Asisten AI
           </button>
+          {% include "components/theme_toggle.html" %}
+          <span class="profile-capsule">
+            <svg class="profile-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <circle cx="12" cy="7" r="4" fill="currentColor" />
+              <path d="M4.5 21a7.5 7.5 0 0 1 15 0v1h-15z" fill="currentColor" />
+            </svg>
+            <span class="profile-name">{{ current_user.name }}{% if config.LOCAL_PREVIEW %}<small>Orang Tua · Demo</small>{% endif %}</span>
+          </span>
           <form method="post" action="{{ url_for('auth.logout') }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <button type="submit">Keluar</button>
           </form>
         {% else %}
+          {% include "components/theme_toggle.html" %}
           <a class="button" href="{{ url_for('auth.login') }}">Masuk</a>
           <a class="button primary" href="{{ url_for('auth.register') }}">Daftar</a>
         {% endif %}
