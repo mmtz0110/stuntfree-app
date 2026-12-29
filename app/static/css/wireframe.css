@@ -205,6 +205,11 @@ button.primary, .button.primary {
   padding: 12px;
   margin-bottom: 10px;
 }
+.recommendation img,
+.recommendation svg,
+.recommendation [class*="icon"],
+.recommendation [class*="illustration"],
+.recommendation [data-recommendation-icon] { display: none !important; }
 
 .recommendation strong { display: block; margin-bottom: 6px; }
 .recommendation p { margin: 0; }
