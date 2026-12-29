@@ -63,6 +63,7 @@
 {% if current_user.is_authenticated %}{% include "components/chat.html" %}{% endif %}
 <script src="{{ url_for('static', filename='js/dialogs.js') }}" defer></script>
 <script src="{{ url_for('static', filename='js/auth-cache.js') }}" defer></script>
+{% if config.VERCEL_ANALYTICS_ENABLED %}<script defer src="/_vercel/insights/script.js"></script>{% endif %}
 {% block scripts %}{% endblock %}
 </body>
 </html>

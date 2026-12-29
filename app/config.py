@@ -29,4 +29,7 @@ class Config:
     APPWRITE_API_KEY = os.getenv("APPWRITE_API_KEY")
     APPWRITE_DATABASE_ID = os.getenv("APPWRITE_DATABASE_ID", "stuntfree_db")
     GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
-    GEMMA_MODEL = os.getenv("GEMMA_MODEL") or os.getenv("GEMINI_MODEL") or "gemini-3.1-flash-lite"
+    GEMMA_MODEL = os.getenv("GEMMA_MODEL") or os.getenv("GEMINI_MODEL") or "gemma-4-26b-a4b-it"
+    VERCEL_ANALYTICS_ENABLED = os.getenv("VERCEL_ANALYTICS_ENABLED", "false").lower() in {
+        "1", "true", "yes", "on"
+    }

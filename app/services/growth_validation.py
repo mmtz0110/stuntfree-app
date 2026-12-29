@@ -5,6 +5,7 @@ MIN_WEIGHT_KG = 0.5
 MAX_WEIGHT_KG = 50.0
 MIN_HEIGHT_CM = 30.0
 MAX_HEIGHT_CM = 150.0
+MAX_ABSOLUTE_Z_SCORE = 5.0
 
 
 def parse_weight_kg(value) -> float:
@@ -46,3 +47,20 @@ def validate_measurement_values(
         raise ValueError(
             f"Tinggi badan di luar rentang wajar ({MIN_HEIGHT_CM}-{MAX_HEIGHT_CM} cm)."
         )
+
+
+def validate_classification_zscores(classification: dict) -> None:
+    """Reject measurements whose reference estimates strongly suggest a typo."""
+    indicators = classification.get("indikator", {})
+    for result in indicators.values():
+        score = result.get("z_score_estimate")
+        if score is None:
+            continue
+        score = float(score)
+        if score > MAX_ABSOLUTE_Z_SCORE or score < -MAX_ABSOLUTE_Z_SCORE:
+            label = result.get("label", "indikator pertumbuhan")
+            raise ValueError(
+                f"Hasil {label} berada di luar rentang kewajaran "
+                f"({score:+.2f} SD). Periksa kembali berat, tinggi, posisi, "
+                "dan tanggal pengukuran sebelum menyimpan."
+            )

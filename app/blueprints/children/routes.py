@@ -3,6 +3,7 @@ from datetime import date, datetime
 
 from flask import Blueprint, current_app, flash, jsonify, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
+from appwrite.exception import AppwriteException
 
 from app.models.child_model import ChildModel
 from app.models.growth_model import GrowthModel
@@ -14,7 +15,11 @@ from app.services.gemma_service import (
     recommendation_log_ids,
 )
 from app.services.age_service import age_in_months
-from app.services.growth_validation import parse_weight_kg, validate_measurement_values
+from app.services.growth_validation import (
+    parse_weight_kg,
+    validate_classification_zscores,
+    validate_measurement_values,
+)
 from app.services.dashboard_service import (
     build_growth_chart,
     format_measurement_date,
@@ -132,6 +137,7 @@ def add_growth_log(child_id):
         classification = classify_all(
             usia, jenis_kelamin, tinggi, posisi, berat_kg=berat
         )
+        validate_classification_zscores(classification)
         height_result = classification["indikator"].get("pb_tb_u")
         if not height_result:
             raise ValueError("Klasifikasi PB/U atau TB/U tidak tersedia untuk pengukuran ini.")
@@ -146,8 +152,13 @@ def add_growth_log(child_id):
             prediksi_durasi=None,
             posisi_pengukuran=posisi,
         )
+        position_saved = log.data.get("posisi_pengukuran") == posisi
         flash(
-            f"Pengukuran tersimpan. Gemma sedang menyiapkan rekomendasi untuk status {status}.",
+            (
+                f"Pengukuran tersimpan. Gemma sedang menyiapkan rekomendasi untuk status {status}."
+                if position_saved else
+                f"Pengukuran tersimpan, tetapi posisi ukur belum tersimpan karena kolom Appwrite belum tersedia. Status: {status}."
+            ),
             "info",
         )
         return redirect(url_for(
@@ -156,6 +167,9 @@ def add_growth_log(child_id):
         ))
     except (KeyError, TypeError, ValueError) as exc:
         flash(f"Data pengukuran tidak valid: {exc}", "danger")
+    except AppwriteException:
+        current_app.logger.exception("Appwrite gagal menyimpan pengukuran anak %s", child_id)
+        flash("Pengukuran gagal disimpan karena layanan database sedang bermasalah. Coba lagi sebentar.", "danger")
     return redirect(url_for("children.growth_form", child_id=child_id))
 
 
@@ -184,11 +198,12 @@ def edit_growth_log(child_id, log_id):
         classification = classify_all(
             usia, jenis_kelamin, tinggi, posisi, berat_kg=berat
         )
+        validate_classification_zscores(classification)
         height_result = classification["indikator"].get("pb_tb_u")
         if not height_result:
             raise ValueError("Klasifikasi PB/U atau TB/U tidak tersedia untuk pengukuran ini.")
         status = height_result["category"]
-        GrowthModel.update_log(
+        updated_log = GrowthModel.update_log(
             log.id,
             {
                 "tanggal_ukur": tanggal_ukur.isoformat(),
@@ -199,6 +214,7 @@ def edit_growth_log(child_id, log_id):
                 "posisi_pengukuran": posisi,
             },
         )
+        position_saved = updated_log.data.get("posisi_pengukuran") == posisi
 
         updated_at = datetime.now().isoformat()
         old_date = log.data.get("tanggal_ukur")
@@ -214,13 +230,19 @@ def edit_growth_log(child_id, log_id):
         )
         if matching_recommendation:
             RecommendationModel.delete(matching_recommendation.id)
-        flash("Pengukuran diperbarui. Gemma sedang menyiapkan rekomendasi baru.", "success")
+        if position_saved:
+            flash("Pengukuran diperbarui. Gemma sedang menyiapkan rekomendasi baru.", "success")
+        else:
+            flash("Pengukuran diperbarui, tetapi posisi ukur belum tersimpan karena kolom Appwrite belum tersedia.", "warning")
         return redirect(url_for(
             "children.growth_form", child_id=child_id,
             pending_recommendation=log.id,
         ))
     except (KeyError, TypeError, ValueError) as exc:
         flash(f"Data pengukuran tidak valid: {exc}", "danger")
+    except AppwriteException:
+        current_app.logger.exception("Appwrite gagal memperbarui pengukuran %s", log_id)
+        flash("Pengukuran gagal diperbarui karena layanan database sedang bermasalah. Coba lagi sebentar.", "danger")
     return redirect(url_for("children.growth_form", child_id=child_id))
 
 
