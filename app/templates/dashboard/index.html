@@ -39,17 +39,21 @@
   <div class="dashboard-results">
     {% if latest %}
       {% set status = latest.get("status_stunting") or "Belum tersedia" %}
-      <section class="wire-panel result-panel">
-        <div class="result-heading">
-          <div><small>Analisis tumbuh kembang</small><h2>Hasil Prediksi: {{ selected_child.data.get("nama_anak", "Anak") }}</h2></div>
-          <span class="pill{% if 'pendek' in status|lower %} pill-risk{% endif %}">{{ status }}</span>
-        </div>
-        {% if summary_token %}{% include "components/ai_summary.html" %}{% endif %}
-        <button class="ask-about-result" type="button" data-chat-open aria-haspopup="dialog" aria-controls="chat-panel" hidden>Tanya asisten AI</button>
-        {% with reminder_name=selected_child.data.get("nama_anak", "anak") %}{% include "components/reminder.html" %}{% endwith %}
-        {% set chart_name = selected_child.data.get("nama_anak", "anak") %}
-        {% include "components/growth_chart.html" %}
-      </section>
+      <div class="dashboard-overview">
+        <section class="wire-panel result-panel">
+          <div class="result-heading">
+            <div><small>Analisis tumbuh kembang</small><h2>Hasil Prediksi: {{ selected_child.data.get("nama_anak", "Anak") }}</h2></div>
+            <span class="pill{% if 'pendek' in status|lower %} pill-risk{% endif %}">{{ status }}</span>
+          </div>
+          {% set chart_name = selected_child.data.get("nama_anak", "anak") %}
+          {% include "components/growth_chart.html" %}
+        </section>
+        <section class="wire-panel ai-reminder-panel" aria-label="Ringkasan AI dan pengingat WhatsApp">
+          {% if summary_token %}{% include "components/ai_summary.html" %}{% endif %}
+          <button class="ask-about-result" type="button" data-chat-open aria-haspopup="dialog" aria-controls="chat-panel" hidden>Tanya asisten AI</button>
+          {% with reminder_name=selected_child.data.get("nama_anak", "anak") %}{% include "components/reminder.html" %}{% endwith %}
+        </section>
+      </div>
       <div class="result-details">
         <section class="wire-panel">
           <h2>Rekomendasi Gizi Harian</h2>

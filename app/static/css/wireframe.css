@@ -518,7 +518,7 @@ button.primary:hover, .button.primary:hover { background: var(--deep-green); }
   .hero-preview:hover, .motion-ready .hero-preview.is-visible:hover { transform: perspective(900px) rotateY(-1.2deg) translateY(-4px); box-shadow: 0 24px 48px rgb(33 84 24 / 16%); }
   .hero-preview:hover .hero-child { transform: translateY(-5px) rotate(2deg); }
   .hero .button:hover { transform: translateY(-2px); }
-  .chart-line { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  .chart-line { stroke-dasharray: 1000 1000; stroke-dashoffset: 1000; }
   .chart-line { animation: draw-growth-line 1.7s cubic-bezier(.2,.75,.25,1) forwards; }
   .chart-line.chart-weight { animation-delay: .16s; }
   .chart-point { transform-box: fill-box; transform-origin: center; animation: growth-point-in .38s ease both; animation-delay: calc(.8s + var(--point-delay, 0ms)); }
@@ -572,6 +572,11 @@ button.primary:hover, .button.primary:hover { background: var(--deep-green); }
 .child-measurements dt { font-size: .8rem; color: var(--muted); }
 .child-measurements dd { margin: 0; font-weight: 700; }
 .dashboard-results, .result-details { display: grid; gap: 22px; min-width: 0; }
+.dashboard-overview { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(270px, 1fr); gap: 18px; align-items: start; }
+.dashboard-overview > .wire-panel { min-width: 0; }
+.ai-reminder-panel { display: grid; align-content: start; gap: 12px; }
+.ai-reminder-panel .ai-summary { border-top: 0; margin: 0; padding: 0; }
+.ai-reminder-panel .ask-about-result { margin: 0; }
 .result-details { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
 .result-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 16px; }
 .result-heading h2 { margin: 4px 0 0; }
@@ -641,6 +646,7 @@ button.primary:hover, .button.primary:hover { background: var(--deep-green); }
   .header-actions { gap: 8px; }
   .profile-name { display: none; }
   .hero-layout, .faq-layout, .feature-grid, .testimonial-grid, .auth-layout, .result-details { grid-template-columns: minmax(0, 1fr); }
+  .dashboard-overview { grid-template-columns: minmax(0, 1fr); }
   .auth-register .auth-visual, .auth-register .auth-aside { grid-column: auto; grid-row: auto; }
   .auth-visual { display: flex; gap: 36px; min-height: 0; }
   .auth-aside { min-height: 0; padding-inline: 16px; }

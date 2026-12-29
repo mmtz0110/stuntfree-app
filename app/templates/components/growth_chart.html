@@ -40,7 +40,7 @@
           {% endfor %}
           {# Stretch only the line. Text and markers keep their size at every width. #}
           <svg width="100%" height="218" viewBox="0 0 100 218" preserveAspectRatio="none" overflow="visible">
-            <polyline class="chart-line chart-{{ kind }}" pathLength="1" vector-effect="non-scaling-stroke" points="{{ series.polyline }}"></polyline>
+            <polyline class="chart-line chart-{{ kind }}" vector-effect="non-scaling-stroke" points="{{ series.polyline }}"></polyline>
           </svg>
           {% for point in series.points %}
           <circle class="chart-point chart-{{ kind }}" cx="{{ point.x }}%" cy="{{ point.y }}" r="4" style="--point-delay: {{ loop.index0 * 70 }}ms"><title>{{ point.date }}: {{ point.value }} {{ unit }}</title></circle>
