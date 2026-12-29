@@ -82,5 +82,4 @@ def login():
 def logout():
     logout_user()
     session.clear()
-    flash("Anda telah keluar.", "info")
     return redirect(url_for("auth.login"))

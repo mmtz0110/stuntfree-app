@@ -2,7 +2,7 @@ import hmac
 import secrets
 
 from flask import Flask, render_template, request, session
-from flask_login import LoginManager
+from flask_login import LoginManager, current_user
 from werkzeug.exceptions import BadRequest
 
 from app.config import Config
@@ -28,6 +28,7 @@ def create_app() -> Flask:
     app.config.from_object(Config)
     login_manager = LoginManager()
     login_manager.login_view = "auth.login"
+    login_manager.login_message = "Silakan masuk untuk membuka halaman ini."
     login_manager.init_app(app)
 
     @app.context_processor
@@ -43,6 +44,17 @@ def create_app() -> Flask:
         if not expected or not submitted or not submitted.isascii() or not hmac.compare_digest(expected, submitted):
             raise InvalidCSRF()
         return None
+
+    @app.after_request
+    def prevent_authenticated_page_caching(response):
+        # Browsers can otherwise restore a logged-in page from their back/forward cache.
+        if request.endpoint != "static" and (
+            current_user.is_authenticated or request.endpoint == "auth.logout"
+        ):
+            response.headers["Cache-Control"] = "private, no-store, no-cache, must-revalidate"
+            response.headers["Pragma"] = "no-cache"
+            response.headers["Expires"] = "0"
+        return response
 
     from app.blueprints.auth.routes import auth_bp
     from app.blueprints.children.routes import children_bp
