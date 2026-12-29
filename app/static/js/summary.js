@@ -39,12 +39,14 @@ function displaySummary(data) {
   summaryBox.querySelector("[data-limit]").textContent = data.batasan;
   showMenu(data.menu);
   summaryBox.querySelector(".ai-advice").hidden = false;
-  summaryStatus.textContent = "Disusun oleh " + data.model;
+  summaryStatus.hidden = true;
+  summaryStatus.textContent = "";
 }
 
 async function loadSummary() {
   requestSummary.hidden = true;
   summaryBox.setAttribute("aria-busy", "true");
+  summaryStatus.hidden = false;
   summaryStatus.textContent = "AI sedang menyusun penjelasan dan saran sesuai usia…";
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 45000);

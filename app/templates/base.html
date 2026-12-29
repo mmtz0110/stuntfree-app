@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Stuntfree{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/wireframe.css') }}">
+  {% if current_user.is_authenticated %}<link rel="stylesheet" href="{{ url_for('static', filename='css/chat.css') }}">{% endif %}
   {% if config.LOCAL_PREVIEW %}<link rel="stylesheet" href="{{ url_for('static', filename='css/preview.css') }}">{% endif %}
   {% block styles %}{% endblock %}
 </head>
@@ -27,15 +28,11 @@
       </nav>
       <div class="header-actions">
         {% if current_user.is_authenticated %}
-          {% if request.endpoint == 'dashboard.index' %}
-            {% if config.LOCAL_PREVIEW %}<img class="portrait" src="/static/img/4ffa3740ca3d90b3.png" alt="">{% endif %}
-          {% endif %}
+          {% if config.LOCAL_PREVIEW and request.endpoint == 'dashboard.index' %}<img class="portrait" src="/static/img/4ffa3740ca3d90b3.png" alt="">{% endif %}
           <span class="profile-name">{{ current_user.name }}{% if config.LOCAL_PREVIEW %}<small>Orang Tua · Demo</small>{% endif %}</span>
-          {% if request.endpoint == 'dashboard.index' %}
-            <button type="button" class="chat-launcher" data-chat-open aria-haspopup="dialog" aria-controls="chat-panel" aria-label="Buka Stuntfree Bot Assistant" hidden>
-              <img src="{{ url_for('static', filename='img/ed7e6103caa69051.png') }}" alt="" width="28" height="28">Stuntfree Bot Assistant
-            </button>
-          {% endif %}
+          <button type="button" class="chat-launcher" data-chat-open aria-haspopup="dialog" aria-controls="chat-panel" aria-label="Buka Stuntfree Bot Assistant" hidden>
+            <img src="{{ url_for('static', filename='img/ed7e6103caa69051.png') }}" alt="" width="28" height="28">Stuntfree Bot Assistant
+          </button>
           <form method="post" action="{{ url_for('auth.logout') }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <button type="submit">Keluar</button>
@@ -58,6 +55,7 @@
   {% if config.LOCAL_PREVIEW and is_auth_page %}<div class="preview-note">Simulasi akun · Gunakan data fiktif. Akun tidak disimpan.</div>{% endif %}
   {% block content %}{% endblock %}
 </main>
+{% if current_user.is_authenticated %}{% include "components/chat.html" %}{% endif %}
 <script src="{{ url_for('static', filename='js/dialogs.js') }}" defer></script>
 <script src="{{ url_for('static', filename='js/auth-cache.js') }}" defer></script>
 {% block scripts %}{% endblock %}

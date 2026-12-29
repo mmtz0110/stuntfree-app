@@ -1,7 +1,7 @@
 <section class="ai-summary" data-token="{{ summary_token }}" data-url="{{ url_for('dashboard.summary') }}"
          data-csrf="{{ csrf_token() }}" {% if config.LOCAL_PREVIEW and config.GEMINI_API_KEY %}data-auto{% endif %}>
   <div class="ai-heading"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M10 3Q11 12 20 13Q11 14 10 23Q9 14 0 13Q9 12 10 3M19 0Q19 5 24 5Q19 5 19 10Q19 5 14 5Q19 5 19 0"/></svg><h3>Ringkasan AI</h3></div>
-  <p role="status" class="summary-status">{% if not config.GEMINI_API_KEY %}Layanan AI belum diaktifkan.{% else %}Gemma menggunakan usia dan kategori skrining untuk menyusun saran.{% endif %}</p>
+  <p role="status" class="summary-status">{% if not config.GEMINI_API_KEY %}Layanan AI belum diaktifkan.{% endif %}</p>
   {% if config.GEMINI_API_KEY %}
     <button type="button" class="request-summary" {% if config.LOCAL_PREVIEW %}hidden{% endif %}>Buat ringkasan dengan Gemma</button>
   {% endif %}

@@ -213,7 +213,6 @@ button.primary, .button.primary {
 
 .recommendation strong { display: block; margin-bottom: 6px; }
 .recommendation p { margin: 0; }
-.recommendation-save-note { margin-top: 10px !important; color: var(--muted); font-size: 13px; }
 .recommendation-pending[aria-busy="true"]::before {
   content: "";
   display: inline-block;
@@ -273,11 +272,13 @@ button.primary, .button.primary {
 .legend-mark { width: 18px; height: 3px; }
 .legend-height { background: #176b5b; }
 .legend-weight { background: #a4492b; }
-.chart-dates { position: relative; height: 20px; color: var(--muted); font-size: 11px; }
+.chart-dates { position: relative; height: 20px; margin-top: 4px; color: var(--muted); font-size: 11px; line-height: 16px; }
 .chart-dates span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.chart-dates span:first-child { transform: none; }
+.chart-dates span:last-child { transform: translateX(-100%); }
+.chart-dates span:only-child { transform: translateX(-50%); }
 @container (width < 320px) { .chart-dates .middle { display: none; } }
 @container (width < 540px) { .chart-dates .extra { display: none; } }
-.chart-note { color: var(--muted); font-size: 12px; margin-bottom: 0; }
 .measurement-actions { min-width: 230px; }
 .measurement-actions details { margin-bottom: 8px; }
 .measurement-actions summary { cursor: pointer; min-height: 44px; padding: 10px 0; }

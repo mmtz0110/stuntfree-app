@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/chat.css') }}"><link rel="stylesheet" href="{{ url_for('static', filename='css/reminder.css') }}">{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/reminder.css') }}">{% endblock %}
 {% block title %}Dashboard - Stuntfree{% endblock %}
 {% block page_title %}Dashboard Pertumbuhan{% endblock %}
 {% block content %}
@@ -90,7 +90,6 @@
           {% else %}
             <p class="empty-state">{{ recovery_estimate.reason }}</p>
           {% endif %}
-          <small>Estimasi tren, bukan kepastian klinis.</small>
         </section>
       </div>
     {% else %}
@@ -108,6 +107,5 @@
   </div>
 </section>
 {% include "components/add_child_dialog.html" %}
-{% include "components/chat.html" %}
 {% endblock %}
 {% block scripts %}<script defer src="{{ url_for('static', filename='js/recommendation.js') }}"></script>{% endblock %}
