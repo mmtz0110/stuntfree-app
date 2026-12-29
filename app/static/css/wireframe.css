@@ -563,6 +563,7 @@ button.primary:hover, .button.primary:hover { background: var(--deep-green); }
 .password-toggle { font-size: .75rem; padding-inline: 9px; }
 
 .dashboard-layout { display: grid; grid-template-columns: minmax(260px, 2fr) minmax(0, 4fr); gap: 26px; align-items: start; }
+.dashboard-sidebar { display: grid; align-content: start; gap: 18px; min-width: 0; }
 .child-controls { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .child-controls h2, .child-controls p { margin: 0; }
 .child-controls .dashboard-child-filter { display: grid; gap: 8px; }
@@ -572,12 +573,18 @@ button.primary:hover, .button.primary:hover { background: var(--deep-green); }
 .child-measurements dt { font-size: .8rem; color: var(--muted); }
 .child-measurements dd { margin: 0; font-weight: 700; }
 .dashboard-results, .result-details { display: grid; gap: 22px; min-width: 0; }
-.dashboard-overview { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(270px, 1fr); gap: 18px; align-items: start; }
-.dashboard-overview > .wire-panel { min-width: 0; }
 .ai-reminder-panel { display: grid; align-content: start; gap: 12px; }
 .ai-reminder-panel .ai-summary { border-top: 0; margin: 0; padding: 0; }
 .ai-reminder-panel .ask-about-result { margin: 0; }
 .result-details { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+.growth-layout { grid-column: span 12; display: grid; grid-template-columns: minmax(270px, .9fr) minmax(0, 1.6fr); gap: 22px; align-items: start; }
+.growth-sidebar { display: grid; align-content: start; gap: 18px; min-width: 0; }
+.growth-input-panel p { max-width: 38ch; margin-bottom: 14px; }
+.growth-input-panel button { justify-self: start; }
+.growth-visualization { min-width: 0; }
+.growth-status .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.growth-status .metric { min-height: 0; padding: 10px; }
+.growth-status .metric-value { margin-top: 5px; font-size: 1.1rem; }
 .result-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 16px; }
 .result-heading h2 { margin: 4px 0 0; }
 .result-panel .growth-chart-wrap { background: var(--subtle); border-radius: 12px; padding: 10px; }
@@ -626,6 +633,7 @@ button.primary:hover, .button.primary:hover { background: var(--deep-green); }
 }
 @media (max-width: 900px) {
   .dashboard-layout { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .growth-layout { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .child-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .child-controls > :is(h2, form, dl, p, button.primary) { grid-column: 1 / -1; }
   .child-controls:has(form) h2 { display: none; }
@@ -646,7 +654,6 @@ button.primary:hover, .button.primary:hover { background: var(--deep-green); }
   .header-actions { gap: 8px; }
   .profile-name { display: none; }
   .hero-layout, .faq-layout, .feature-grid, .testimonial-grid, .auth-layout, .result-details { grid-template-columns: minmax(0, 1fr); }
-  .dashboard-overview { grid-template-columns: minmax(0, 1fr); }
   .auth-register .auth-visual, .auth-register .auth-aside { grid-column: auto; grid-row: auto; }
   .auth-visual { display: flex; gap: 36px; min-height: 0; }
   .auth-aside { min-height: 0; padding-inline: 16px; }

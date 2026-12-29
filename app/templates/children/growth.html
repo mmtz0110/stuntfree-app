@@ -9,18 +9,75 @@
     <a class="button" href="{{ url_for('dashboard.index', child_id=child.id) }}">Lihat hasil di dashboard</a>
   </div>
 
-  {% if can_measure %}
-  <div class="span-5 wire-panel">
-    <h2>Input pengukuran</h2>
-    <p>Masukkan BB, TB, dan posisi ukur terbaru untuk memperbarui pemantauan anak ini.</p>
-    <button class="primary" type="button" data-dialog-open="growth-form-dialog">Tambah pengukuran</button>
+  <div class="growth-layout">
+    <div class="growth-sidebar">
+      {% if can_measure %}
+      <section class="wire-panel growth-input-panel">
+        <h2>Input pengukuran</h2>
+        <p>Masukkan BB, TB, dan posisi ukur terbaru untuk memperbarui pemantauan anak ini.</p>
+        <button class="primary" type="button" data-dialog-open="growth-form-dialog">Tambah pengukuran</button>
+      </section>
+      {% else %}
+      <section class="wire-panel growth-input-panel">
+        <h2>Pengukuran tidak tersedia</h2>
+        <p role="status">Usia anak saat ini {{ usia_bulan }} bulan. Pengukuran hanya mendukung anak usia 0-59 bulan.</p>
+      </section>
+      {% endif %}
+
+      <section class="wire-panel growth-recommendations">
+        <h2>Rekomendasi adaptif Gemma</h2>
+        {% if pending_log %}
+          {% set recommendation_generation_url = url_for('children.generate_recommendation', child_id=child.id, log_id=pending_log.id) %}
+          {% set recommendation_category = pending_log.data.get("status_stunting", "Rekomendasi") %}
+          {% set recommendation_auto_generate = true %}
+          {% include "components/async_recommendation.html" %}
+        {% endif %}
+        {% set latest_log_id = growth_logs[0].id if growth_logs else none %}
+        {% if recommendations %}
+          {% for recommendation in recommendations %}
+            {% set recommendation_text = recommendation.data.get("nama_rekomendasi", "-") %}
+            {% if is_degraded_recommendation(recommendation_text) %}
+              {% set target_log_id = recommendation_log_ids.get(recommendation.id) %}
+              {% if target_log_id %}
+                {% set recommendation_generation_url = url_for('children.generate_recommendation', child_id=child.id, log_id=target_log_id) %}
+                {% set recommendation_category = recommendation.data.get("kategori", "Rekomendasi") %}
+                {% set recommendation_auto_generate = target_log_id == latest_log_id %}
+                {% include "components/async_recommendation.html" %}
+              {% else %}
+                <article class="recommendation"><strong>{{ recommendation.data.get("kategori", "-") }}</strong><p>Pengukuran sumber tidak ditemukan; tambahkan pengukuran baru untuk membuat saran.</p></article>
+              {% endif %}
+            {% else %}
+              {% set recommendation_category = recommendation.data.get("kategori", "-") %}
+              {% include "components/recommendation_card.html" %}
+            {% endif %}
+          {% endfor %}
+        {% elif not pending_log %}
+          <div class="empty-state">Gemma akan menghasilkan saran gizi otomatis setelah pengukuran disimpan.</div>
+        {% endif %}
+      </section>
+
+      <section class="wire-panel growth-status">
+        <h2>Status terbaru</h2>
+        {% if growth_logs %}
+          {% set latest_log = growth_logs[0].data %}
+          <div class="metric-grid">
+            <div class="metric"><span class="metric-label">Klasifikasi PB/U atau TB/U</span><strong class="metric-value">{{ latest_log.get("status_stunting", "-") }}</strong></div>
+            <div class="metric"><span class="metric-label">Usia</span><strong class="metric-value">{{ latest_log.get("usia_bulan", "-") }} bulan</strong></div>
+            <div class="metric"><span class="metric-label">Berat badan</span><strong class="metric-value">{{ latest_log.get("berat_badan", "-") }} kg</strong></div>
+            <div class="metric"><span class="metric-label">Tinggi badan</span><strong class="metric-value">{{ latest_log.get("tinggi_badan", "-") }} cm</strong></div>
+          </div>
+        {% else %}
+          <div class="empty-state">Status dan pengukuran terbaru akan muncul setelah log pertama disimpan.</div>
+        {% endif %}
+      </section>
+    </div>
+
+    <section class="wire-panel growth-visualization">
+      <h2>Visualisasi pertumbuhan</h2>
+      {% set chart_name = child.data.get("nama_anak", "anak") %}
+      {% include "components/growth_chart.html" %}
+    </section>
   </div>
-  {% else %}
-  <div class="span-5 wire-panel">
-    <h2>Pengukuran tidak tersedia</h2>
-    <p role="status">Usia anak saat ini {{ usia_bulan }} bulan. Pengukuran hanya mendukung anak usia 0-59 bulan.</p>
-  </div>
-  {% endif %}
 
   {% if can_measure %}
   <dialog class="app-dialog" id="growth-form-dialog" aria-labelledby="growth-form-title">
@@ -62,59 +119,6 @@
   </dialog>
   {% endif %}
 
-  <div class="span-7 wire-panel">
-    <h2>Visualisasi pertumbuhan</h2>
-    {% set chart_name = child.data.get("nama_anak", "anak") %}
-    {% include "components/growth_chart.html" %}
-  </div>
-
-  <div class="span-5 wire-panel">
-    <h2>Rekomendasi adaptif Gemma</h2>
-    {% if pending_log %}
-      {% set recommendation_generation_url = url_for('children.generate_recommendation', child_id=child.id, log_id=pending_log.id) %}
-      {% set recommendation_category = pending_log.data.get("status_stunting", "Rekomendasi") %}
-      {% set recommendation_auto_generate = true %}
-      {% include "components/async_recommendation.html" %}
-    {% endif %}
-    {% set latest_log_id = growth_logs[0].id if growth_logs else none %}
-    {% if recommendations %}
-      {% for recommendation in recommendations %}
-        {% set recommendation_text = recommendation.data.get("nama_rekomendasi", "-") %}
-        {% if is_degraded_recommendation(recommendation_text) %}
-          {% set target_log_id = recommendation_log_ids.get(recommendation.id) %}
-          {% if target_log_id %}
-            {% set recommendation_generation_url = url_for('children.generate_recommendation', child_id=child.id, log_id=target_log_id) %}
-            {% set recommendation_category = recommendation.data.get("kategori", "Rekomendasi") %}
-            {% set recommendation_auto_generate = target_log_id == latest_log_id %}
-            {% include "components/async_recommendation.html" %}
-          {% else %}
-            <article class="recommendation"><strong>{{ recommendation.data.get("kategori", "-") }}</strong><p>Pengukuran sumber tidak ditemukan; tambahkan pengukuran baru untuk membuat saran.</p></article>
-          {% endif %}
-        {% else %}
-          {% set recommendation_category = recommendation.data.get("kategori", "-") %}
-          {% include "components/recommendation_card.html" %}
-        {% endif %}
-      {% endfor %}
-    {% elif not pending_log %}
-      <div class="empty-state">Gemma akan menghasilkan saran gizi otomatis setelah pengukuran disimpan.</div>
-    {% endif %}
-  </div>
-
-  <div class="span-7 wire-panel">
-    <h2>Status terbaru</h2>
-    {% if growth_logs %}
-      {% set latest_log = growth_logs[0].data %}
-      <div class="metric-grid">
-        <div class="metric"><span class="metric-label">Klasifikasi PB/U atau TB/U</span><strong class="metric-value">{{ latest_log.get("status_stunting", "-") }}</strong></div>
-        <div class="metric"><span class="metric-label">Usia</span><strong class="metric-value">{{ latest_log.get("usia_bulan", "-") }} bulan</strong></div>
-        <div class="metric"><span class="metric-label">Berat badan</span><strong class="metric-value">{{ latest_log.get("berat_badan", "-") }} kg</strong></div>
-        <div class="metric"><span class="metric-label">Tinggi badan</span><strong class="metric-value">{{ latest_log.get("tinggi_badan", "-") }} cm</strong></div>
-      </div>
-    {% else %}
-      <div class="empty-state">Status dan pengukuran terbaru akan muncul setelah log pertama disimpan.</div>
-    {% endif %}
-  </div>
-
   <div class="span-12 wire-panel">
     <h2>Riwayat pengukuran</h2>
     {% if growth_logs %}
@@ -124,11 +128,11 @@
         <tbody>
         {% for log in growth_logs %}
           <tr>
-            <td>{{ format_measurement_date(log.data.get("tanggal_ukur")) }}</td>
-            <td>{{ log.data.get("usia_bulan", "-") }}</td>
-            <td>{{ format_measurement_value(log.data.get("berat_badan")) }}</td>
-            <td>{{ format_measurement_value(log.data.get("tinggi_badan")) }}</td>
-            <td>{{ log.data.get("status_stunting", "-") }}</td>
+            <td data-label="Tanggal ukur">{{ format_measurement_date(log.data.get("tanggal_ukur")) }}</td>
+            <td data-label="Usia (bulan)">{{ log.data.get("usia_bulan", "-") }}</td>
+            <td data-label="Berat (kg)">{{ format_measurement_value(log.data.get("berat_badan")) }}</td>
+            <td data-label="Tinggi (cm)">{{ format_measurement_value(log.data.get("tinggi_badan")) }}</td>
+            <td data-label="Status PB/U atau TB/U">{{ log.data.get("status_stunting", "-") }}</td>
             <td class="measurement-actions">
               <details>
                 <summary>Edit</summary>
