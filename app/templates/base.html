@@ -29,7 +29,7 @@
         {% if current_user.is_authenticated %}
           {% if request.endpoint == 'dashboard.index' %}
             <button type="button" class="chat-launcher" data-chat-open aria-haspopup="dialog" aria-controls="chat-panel" aria-label="Buka asisten AI" hidden>
-              <img src="{{ url_for('static', filename='img/ed7e6103caa69051.png') }}" alt="" width="28" height="28">Asisten AI
+              <img src="{{ url_for('static', filename='img/ed7e6103caa69051.png') }}" alt="" width="28" height="28">Stuntfree Bot Assistant
             </button>
             {% if config.LOCAL_PREVIEW %}<img class="portrait" src="/static/img/4ffa3740ca3d90b3.png" alt="">{% endif %}
           {% endif %}

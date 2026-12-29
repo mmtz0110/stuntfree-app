@@ -102,7 +102,7 @@ def growth_form(child_id):
         "children/growth.html",
         child=child,
         growth_logs=logs.rows,
-        growth_chart=build_growth_chart(logs.rows),
+        growth_chart=build_growth_chart(logs.rows, child.data.get("jenis_kelamin")),
         recommendations=recommendations.rows,
         pending_log=pending_log,
         recommendation_log_ids=recommendation_targets,
@@ -145,6 +145,7 @@ def add_growth_log(child_id):
             tinggi_badan=tinggi,
             status_stunting=status,
             prediksi_durasi=None,
+            posisi_pengukuran=posisi,
         )
         flash(
             f"Pengukuran tersimpan. Gemma sedang menyiapkan rekomendasi untuk status {status}.",
@@ -196,6 +197,7 @@ def edit_growth_log(child_id, log_id):
                 "berat_badan": berat,
                 "tinggi_badan": tinggi,
                 "status_stunting": status,
+                "posisi_pengukuran": posisi,
             },
         )
 

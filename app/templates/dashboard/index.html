@@ -29,7 +29,7 @@
           <div><dt>Berat badan</dt><dd>{{ latest.get("berat_badan", "–") }} kg</dd></div>
         </dl>
       {% endif %}
-      <a class="button primary" href="{{ url_for('children.growth_form', child_id=selected_child.id) }}">Buka pengukuran anak</a>
+      <a class="button primary" href="{{ url_for('children.growth_form', child_id=selected_child.id) }}">Pengukuran anak</a>
     {% else %}
       <p>Tambahkan profil anak untuk mulai memantau pertumbuhannya.</p>
     {% endif %}
@@ -45,6 +45,7 @@
           <span class="pill{% if 'pendek' in status|lower %} pill-risk{% endif %}">{{ status }}</span>
         </div>
         {% if summary_token %}{% include "components/ai_summary.html" %}{% endif %}
+        <button class="ask-about-result" type="button" data-chat-open aria-haspopup="dialog" aria-controls="chat-panel" hidden>Tanya asisten AI</button>
         {% with reminder_name=selected_child.data.get("nama_anak", "anak") %}{% include "components/reminder.html" %}{% endwith %}
         {% set chart_name = selected_child.data.get("nama_anak", "anak") %}
         {% include "components/growth_chart.html" %}
@@ -80,12 +81,16 @@
         </section>
         <section class="wire-panel">
           <h2>Estimasi Pemulihan</h2>
-          {% set duration = latest.get("prediksi_durasi") %}
-          {% if duration is not none %}
-            <p class="duration">{{ duration }} <small>bulan</small></p>
+          {% if recovery_estimate.status == 'estimated' %}
+            <p class="duration">{{ recovery_estimate.estimated_months }} <small>bulan</small></p>
+            <p>Perkiraan waktu menuju batas normal (-2 SD), dihitung dari tren Z-score TB/U dua pengukuran valid terakhir.</p>
+          {% elif recovery_estimate.status == 'target_reached' %}
+            <p class="duration">Batas normal tercapai</p>
+            <p>{{ recovery_estimate.reason }}</p>
           {% else %}
-            <p class="empty-state">Estimasi pemulihan belum tersedia untuk hasil ini.</p>
+            <p class="empty-state">{{ recovery_estimate.reason }}</p>
           {% endif %}
+          <small>Estimasi tren, bukan kepastian klinis.</small>
         </section>
       </div>
     {% else %}

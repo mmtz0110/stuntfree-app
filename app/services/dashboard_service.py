@@ -1,11 +1,10 @@
 from datetime import date, datetime
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 import math
+from types import SimpleNamespace
 
 
 CENT = Decimal("0.01")
-CHART_LEFT = 48
-CHART_RIGHT = 620
 
 
 def format_measurement_date(value) -> str:
@@ -60,14 +59,11 @@ def _metric_series(rows, field, y_top, y_bottom):
     upper = maximum + padding
     points = []
     for index, row in values:
-        x = (
-            (CHART_LEFT + CHART_RIGHT) / 2
-            if len(rows) == 1
-            else CHART_LEFT + index * (CHART_RIGHT - CHART_LEFT) / (len(rows) - 1)
-        )
+        # Use the same percentage scale for the SVG lines, markers and date ticks.
+        x = 50 if len(rows) == 1 else 100 * index / (len(rows) - 1)
         y = y_bottom - (row[field] - lower) / (upper - lower) * (y_bottom - y_top)
         points.append({
-            "x": round(x, 1),
+            "x": round(x, 3),
             "y": round(y, 1),
             "value": format_measurement_value(row[field]),
             "date": row["date"],
@@ -81,7 +77,41 @@ def _metric_series(rows, field, y_top, y_bottom):
     }
 
 
-def build_growth_chart(logs):
+def growth_reference(logs, sex):
+    """Show both scenarios when the measurement position was not recorded."""
+    from ml_handoff.services.growth_service import refs, sex_name
+    from ml_handoff.services.rule_engine_service import classify_all
+
+    if not logs or sex is None:
+        return None
+    row = _measurement_data(logs[0])
+    age = row.get("usia_bulan")
+    if type(age) is not int or not 0 <= age <= 60:
+        return None
+    position = row.get("posisi_pengukuran")
+    options = []
+    try:
+        for mode in ([position] if position else ["telentang", "berdiri"]):
+            result = classify_all(age, sex, row.get("tinggi_badan"), mode)
+            indicator = result["indikator"]["pb_tb_u"]
+            score = indicator["z_score_estimate"]
+            options.append(dict(mode=mode, score=score, adjusted=result["tinggi_terkoreksi_cm"],
+                                outside=indicator["extrapolated"],
+                                percent=round((max(-3, min(3, score)) + 3) * 100 / 6, 2)))
+        key = "pb_u" if age <= 24 else "tb_u"
+        cutoffs = refs().standards[key][sex_name(sex)][str(age)]
+        cutoff, median = cutoffs[1], cutoffs[3]
+        for option in options:
+            # Compare unrounded measurements, just like the classification engine.
+            delta = option["adjusted"] - cutoff
+            option["direction"] = "di bawah" if delta < 0 else "di atas" if delta > 0 else "tepat"
+            option["gap"] = round(abs(option["score"] + 2), 2)
+    except (ValueError, KeyError, TypeError):
+        return None
+    return dict(age=age, median=median, cutoff=cutoff, options=options, height=row["tinggi_badan"])
+
+
+def build_growth_chart(logs, sex=None):
     rows = []
     for log in logs:
         data = _measurement_data(log)
@@ -100,4 +130,29 @@ def build_growth_chart(logs):
         "height": _metric_series(rows, "height", 28, 94),
         "weight": _metric_series(rows, "weight", 132, 198),
         "labels": [row["date"] for row in rows],
+        "reference": growth_reference(logs, sex),
     }
+
+
+def build_recovery_estimate(logs, sex=None):
+    """Estimate time to the -2 SD boundary from valid recorded measurements."""
+    from ml_handoff.services.growth_service import score_tb_u_by_age, summarize
+
+    measurements = []
+    for log in logs:
+        data = _measurement_data(log)
+        if not data.get("posisi_pengukuran") or sex is None:
+            continue
+        try:
+            scored = score_tb_u_by_age(
+                data.get("usia_bulan"), sex, data.get("tinggi_badan"),
+                data.get("posisi_pengukuran"),
+            )
+            measured_at = datetime.fromisoformat(str(data.get("tanggal_ukur"))[:10])
+        except (TypeError, ValueError, KeyError):
+            continue
+        measurements.append(SimpleNamespace(
+            zscore_tb_u=scored["zscore_tb_u"],
+            tanggal_ukur=measured_at,
+        ))
+    return summarize(measurements)

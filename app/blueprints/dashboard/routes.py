@@ -15,7 +15,11 @@ from app.services.gemma_service import (
     recommendation_log_ids,
 )
 from ml_handoff.services.ai_validation import AiValidationError
-from app.services.dashboard_service import build_growth_chart, format_measurement_date
+from app.services.dashboard_service import (
+    build_growth_chart,
+    build_recovery_estimate,
+    format_measurement_date,
+)
 
 dashboard_bp = Blueprint("dashboard", __name__)
 logger = logging.getLogger(__name__)
@@ -85,12 +89,6 @@ def home():
 @dashboard_bp.get("/home")
 def landing():
     return render_template("home.html")
-
-
-@dashboard_bp.get("/assistant")
-@login_required
-def assistant_page():
-    return render_template("dashboard/assistant.html", assistant_page=True)
 
 
 @dashboard_bp.get("/dashboard")
@@ -167,7 +165,10 @@ def index():
         latest_recommendation_missing=bool(latest_log and not latest_has_recommendation),
         is_degraded_recommendation=is_degraded_recommendation,
         recommendation_points=recommendation_points,
-        growth_chart=build_growth_chart(selected_logs),
+        growth_chart=build_growth_chart(selected_logs, selected_child.data.get("jenis_kelamin") if selected_child else None),
+        recovery_estimate=build_recovery_estimate(
+            selected_logs, selected_child.data.get("jenis_kelamin") if selected_child else None
+        ),
         child_count=len(children),
         latest_measurement=format_measurement_date(latest_data.get("tanggal_ukur")),
         risk_count=risk_count,

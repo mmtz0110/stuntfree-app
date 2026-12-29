@@ -1,14 +1,22 @@
-<div class="wa-actions">
-  <div><strong>Pengingat WhatsApp</strong><small id="wa-status" role="status">Opsional · Simulasi tanpa pengiriman pesan</small></div>
+<div class="wa-actions" data-reminder-storage-key="stuntfree-reminder-{{ current_user.id }}">
+  <div>
+    <strong>Pengingat WhatsApp</strong>
+    <span class="pill">Gratis · konfirmasi manual</span>
+    <small id="wa-status" role="status">Atur nomor dan pesan. WhatsApp akan dibuka agar kamu mengonfirmasi pengiriman.</small>
+  </div>
   <button type="button" data-dialog-open="reminder" aria-haspopup="dialog">Atur pengingat</button>
-  <button type="button" id="wa-remove" hidden>Hapus</button>
+  <button type="button" id="wa-send" class="primary" hidden>Kirim lewat WhatsApp</button>
+  <button type="button" id="wa-remove" hidden>Hapus pengingat</button>
 </div>
 <dialog id="reminder" class="app-dialog" aria-labelledby="reminder-title" aria-describedby="wa-info">
   <form method="dialog" class="dialog-panel" autocomplete="off">
     <header>
-      <span class="pill">Simulasi</span>
+      <div class="wa-heading">
+        <span class="pill">Gratis</span>
+        <button type="button" data-dialog-close aria-label="Tutup pengingat" autofocus>Tutup</button>
+      </div>
       <h2 id="reminder-title">Pengingat WhatsApp</h2>
-      <p id="wa-info">Gunakan nomor contoh. Pesan tidak dikirim dan pengaturan hilang saat halaman dimuat ulang.</p>
+      <p id="wa-info">Pesan gratis akan disiapkan di WhatsApp dan perlu kamu konfirmasi dengan menekan Kirim. Mode gratis ini tidak mengirim otomatis sesuai jadwal. “Stuntfree - Reminder” tampil sebagai awalan pesan; nama akun WhatsApp pengirim mengikuti akun yang kamu gunakan.</p>
     </header>
     <div>
       <label for="wa-phone">Nomor WhatsApp</label>
@@ -22,36 +30,13 @@
         <option value="growth">Pengukuran ulang</option>
       </select>
     </label>
-    <fieldset>
-      <legend>Ulangi</legend>
-      <div class="wa-options">
-        {% for code, title in [('daily','Harian'),('weekly','Mingguan'),('monthly','Bulanan')] %}
-          <label><input type="radio" name="repeat" value="{{ code }}" {{ 'checked' if loop.first }}><span>{{ title }}</span></label>
-        {% endfor %}
-      </div>
-    </fieldset>
-    <div class="wa-time">
-      <label hidden>Hari
-        <select id="wa-day">
-          {% for day in ['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu'] %}<option>{{ day }}</option>{% endfor %}
-        </select>
-      </label>
-      <label hidden>Tanggal
-        <select id="wa-date">
-          {% for day in range(1,32) %}<option>{{ day }}</option>{% endfor %}
-        </select>
-      </label>
-      <label>Jam lokal<input id="wa-hour" type="time" value="07:00" required></label>
-    </div>
-    <small id="wa-short-month" hidden>Jika tanggal tidak tersedia, gunakan hari terakhir bulan itu.</small>
     <div class="wa-preview">
       <strong>Pratinjau pesan</strong>
-      <small id="wa-when" aria-live="polite"></small>
       <p id="reminder-text" data-child="{{ reminder_name }}"></p>
     </div>
     <footer>
       <button type="button" data-dialog-close>Batal</button>
-      <button class="primary" id="confirm-reminder" type="submit">Simpan simulasi</button>
+      <button class="primary" id="confirm-reminder" type="submit">Simpan pengingat</button>
     </footer>
   </form>
 </dialog>
