@@ -95,14 +95,9 @@ def landing():
 @login_required
 def index():
     children = []
-    growth_logs_by_child = {}
-    recommendations_by_child = {}
     data_error = False
     try:
         children = ChildModel.get_by_user(current_user.id).rows
-        for child in children:
-            growth_logs_by_child[child.id] = GrowthModel.get_by_child(child.id).rows
-            recommendations_by_child[child.id] = RecommendationModel.get_by_child(child.id).rows
     except AppwriteConfigurationError:
         raise
     except Exception:
@@ -115,8 +110,17 @@ def index():
         children[0] if children else None,
     )
     selected_child_id = selected_child.id if selected_child else ""
-    selected_logs = growth_logs_by_child.get(selected_child_id, [])
-    selected_recommendations = recommendations_by_child.get(selected_child_id, [])
+    selected_logs = []
+    selected_recommendations = []
+    if selected_child and not data_error:
+        try:
+            selected_logs = GrowthModel.get_by_child(selected_child_id).rows
+            selected_recommendations = RecommendationModel.get_by_child(selected_child_id).rows
+        except AppwriteConfigurationError:
+            raise
+        except Exception:
+            logger.exception("Selected child data could not be loaded")
+            data_error = True
     selected_recommendation_log_ids = recommendation_log_ids(
         selected_recommendations, selected_logs
     )
@@ -126,22 +130,11 @@ def index():
         and latest_log.id in selected_recommendation_log_ids.values()
     )
 
-    latest_logs = [logs[0] for logs in growth_logs_by_child.values() if logs]
-    latest_measurement = max(
-        latest_logs,
-        key=lambda log: str(log.data.get("tanggal_ukur", "")),
-        default=None,
-    )
+    latest_measurement = selected_logs[0] if selected_logs else None
     latest_data = latest_measurement.data if latest_measurement else {}
     latest_status = latest_data.get("status_stunting", "")
-    status_text = str(latest_status).lower()
-    risk_count = sum(
-        1
-        for logs in growth_logs_by_child.values()
-        if logs
-        and "pendek" in str(logs[0].data.get("status_stunting", "")).lower()
-    )
-    recommendation_count = sum(len(items) for items in recommendations_by_child.values())
+    risk_count = int("pendek" in str(latest_status).lower())
+    recommendation_count = len(selected_recommendations)
 
     screening = None
     if selected_logs:
@@ -155,7 +148,7 @@ def index():
         "dashboard/index.html",
         summary_token=screening,
         children=children,
-        growth_logs_by_child=growth_logs_by_child,
+        growth_logs_by_child={selected_child_id: selected_logs} if selected_child_id else {},
         selected_child=selected_child,
         selected_child_id=selected_child_id,
         selected_logs=selected_logs,

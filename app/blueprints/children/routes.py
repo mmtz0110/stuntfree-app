@@ -36,10 +36,9 @@ def _get_child_log(child_id, log_id):
 @login_required
 def index():
     docs = ChildModel.get_by_user(current_user.id)
-    growth_logs_by_child = {
-        child.id: GrowthModel.get_by_child(child.id).rows
-        for child in docs.rows
-    }
+    growth_logs_by_child = GrowthModel.get_by_children(
+        child.id for child in docs.rows
+    )
     return render_template(
         "children/index.html",
         children=docs.rows,
