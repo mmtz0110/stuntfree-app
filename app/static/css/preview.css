@@ -1,26 +1,26 @@
-body { background: linear-gradient(140deg,#f1f9ee 45%,#d9efd4); min-height:100vh; font-family:"Libre Franklin","Segoe UI",sans-serif; }
+body { background: linear-gradient(150deg,#f1eff4 0%,#e6ebe4 46%,#dce6d9 100%) fixed; min-height:100vh; font-family:"Libre Franklin","Segoe UI",sans-serif; }
 body:has(.first-step) { background: #f1f9ee url("../img/83f256f4593b8b79.svg") center bottom / cover; }
 .preview-note,.notice { text-align:center; padding:12px; color:white; background:var(--deep-green); }
 .notice { position:fixed; top:16px; left:50%; transform:translateX(-50%); width:min(430px,90vw); border-radius:14px; z-index:5; }
-.profile-name small,.simulation small,.assistant small { display:block; font-weight:400; font-size:.85rem; }
-.round-icon,.portrait { width:40px; height:40px; min-height:40px; padding:0; border-radius:50%; background:#f1f9ee; }
+.profile-name small,.simulation small { display:block; font-weight:400; font-size:.85rem; }
+.portrait { width:40px; height:40px; min-height:40px; padding:0; border-radius:50%; background:#f1f9ee; }
 .portrait { object-fit:cover; border:2px solid var(--green); }
-.header-actions .profile-name { color:white; }
-.header-actions form button { font-size:13px; min-height:36px; }
-.app-main:has(.simulation) { padding:40px 0 130px; }
+.header-actions .profile-name { color:var(--ink); }
+.header-actions form button { font-size:13px; min-height:42px; }
+.app-main:has(.simulation) { padding:40px 0 64px; }
 .simulation { display:grid; grid-template-columns:minmax(325px,384px) minmax(0,1fr); gap:32px; align-items:start; }
 .simulation.first-step { grid-template-columns: minmax(340px,488px) minmax(0,1fr); }
 .simulation .wire-panel { padding:24px; }
 .simulation h1,.simulation h2,.simulation h3,#reminder h2 { margin:0; letter-spacing:-.025em; line-height:1.25; }
 .simulation h1,.simulation h2 { font-size:1.35rem; }
 .simulation h3 { font-size:.9rem; }
-.sim-heading,.chat-toggle,.simulation .primary,.result-heading .pill { display:flex; align-items:center; gap:10px; }
+.sim-heading,.simulation .primary,.result-heading .pill { display:flex; align-items:center; gap:10px; }
 .sim-heading { justify-content:space-between; }
-.sim-heading .pill { text-decoration:none; }
+.sim-heading .pill { text-decoration:none; flex:none; }
 .measurements .sim-heading { border-bottom:1px solid var(--line-light); padding-bottom:14px; margin-bottom:18px; }
 .measurements form,.meals { display:grid; gap:16px; }
 .measurements label,.measurements legend { font-size:.88rem; font-weight:600; color:var(--ink); }
-.measurements input:not([type=radio]),.assistant input { display:block; width:100%; border:1px solid var(--line); border-radius:12px; background:#f1f9ee; color:#263423; min-height:46px; padding:10px 14px; font-weight:400; font-size:16px; margin-top:6px; }
+.measurements input:not([type=radio]) { display:block; width:100%; border:1px solid var(--line); border-radius:12px; background:#f1f9ee; color:#263423; min-height:46px; padding:10px 14px; font-weight:400; font-size:16px; margin-top:6px; }
 .measurements input[type=number] { appearance:textfield; }
 .measurements input::-webkit-inner-spin-button { appearance:none; }
 .measurements .unit-input input { padding-right:55px; }
@@ -87,12 +87,13 @@ body:has(.first-step) { background: #f1f9ee url("../img/83f256f4593b8b79.svg") c
 @media(max-width:600px) {
   .screening-summary { scroll-margin-top:16px; }
 }
-.simulation :is(button, input, #hasil) { scroll-margin-bottom:110px; }
 @media(max-width:1050px) {
   .simulation,.simulation.first-step { gap:18px; grid-template-columns: minmax(300px,36%) minmax(0,1fr); }
   .visuals,.simulation .result-details,.simulation .prediction-steps { grid-template-columns:1fr; }
   .simulation .wire-panel { padding:18px; }
   .first-step .sex-choice img { padding:2px; }
+  .sex-choice { padding:10px 6px; gap:4px; }
+  .measurements label.sex-choice { font-size:13px; justify-content:center; }
 }
 @media(max-width:800px) {
   .simulation,.simulation.first-step { grid-template-columns:minmax(0,1fr); }
@@ -101,16 +102,19 @@ body:has(.first-step) { background: #f1f9ee url("../img/83f256f4593b8b79.svg") c
   .header-actions { gap:6px; }
   .header-actions .profile-name,.portrait { display:none; }
   .site-nav { order:1; width:100%; justify-content:center; gap:32px; }
-  .sex-choice { padding:10px 6px; gap:4px; }
   .measurements .unit-input input { padding-inline:9px 38px; }
   .measurements input[name=age] { padding-right:58px; }
   .sim-heading { flex-wrap:wrap; }
 
 }
 @media(max-width:380px) {
-  .header-actions .round-icon:first-child,.sex-choice img { display:none; }
+  .sex-choice img { display:none; }
   .pair { gap:6px; }
   .measurements label { font-size:13px; }
+}
+@media(max-width:319px) {
+  .measurements .pair { grid-template-columns:minmax(0,1fr); }
+  .site-nav { gap:12px; }
 }
 .edit-data { display:none; }
 .has-result .wire-panel { border-color:#dce8da; box-shadow:0 6px 24px #214f2210; }
